@@ -27,9 +27,11 @@ An out-of-the-box IoT platform core · single-process server deployment with a c
 > **Live demo**: <http://117.72.207.113:1228/>　user `demo`　password `demo123456`
 > The demo instance is for quick browsing; data is reset periodically, do not store real business data.
 
-A general-purpose IoT platform core: unified device access and data governance, real-time monitoring, alarm automation, history tracing, reporting and multi-tenant isolation. The Web SCADA editor and visual dashboards are optional commercial modules — multi-device by design, available for private deployment and secondary development.
+A general-purpose IoT platform core. Device access, data storage, alarms, reporting and tenant isolation work out of the box.
 
-**Engineering shape**: the server is a self-contained program with an embedded MQTT broker and automatic database migration — one process serves the API. The bundled web console covers devices, variables, alarms, reports, system management and tenant permissions, so you do not have to build UI from scratch.
+The Web SCADA editor and visual dashboards are optional commercial modules, multi-device by design, available for private deployment and secondary development.
+
+One self-contained process serves the API: embedded MQTT broker plus automatic database migration. The bundled web console already covers devices, variables, alarms, reports and tenant permissions.
 
 <img src="docs/screenshots/console-home.png" alt="Console home" width="900">
 

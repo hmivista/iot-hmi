@@ -206,15 +206,34 @@ npm run dev
 | 设备接入 | MQTT over TCP | 18883 |
 | 浏览器订阅 | MQTT over WebSocket | 8083 |
 
-主题约定（以设备维度组织）：
+主题按「命名空间 / 组织编号 / 设备编号」三级定位，第四级区分方向（`up` 设备上行、`down` 平台下行、`push` 平台推送），第五级是通道：
 
 ```
-{产品标识}/{设备标识}/up/{变量标识}     设备上报
-{产品标识}/{设备标识}/status           在线状态
-{产品标识}/{设备标识}/sys/{功能}       下行指令
+{命名空间}/{组织编号}/{设备编号}/{up|down|push}/{通道}
 ```
 
-账号在 `application-dev.yml` 的 `mqtt.users` 里配置，页面用的只读账号只给 `up` / `status` 主题权限。
+| 方向 | 主题 | 说明 |
+| --- | --- | --- |
+| 设备上报 | `{ns}/{orgNo}/{deviceNo}/up/status` | 在线状态，QoS 1，报文 `{"event":"online","reason":"connected"}` |
+| 设备上报 | `{ns}/{orgNo}/{deviceNo}/up/data` | 变量数据，QoS 1，报文为「变量标识: 值」的键值对 |
+| 平台下发 | `{ns}/{orgNo}/{deviceNo}/down/set` | 写变量，设备订阅，报文 `{"变量标识":"设定值"}` |
+| 平台下发 | `{ns}/{orgNo}/{deviceNo}/down/get` | 读变量，设备订阅，报文 `{"id":"变量标识"}` |
+| 平台推送 | `{ns}/{orgNo}/{deviceNo}/push/realtime` | 归一化后的实时值，浏览器订阅 |
+| 平台推送 | `{ns}/{orgNo}/{deviceNo}/push/alarm` | 告警边沿事件，浏览器订阅 |
+| 平台推送 | `{ns}/{orgNo}/{deviceNo}/push/status` | 平台侧在线状态广播，retained |
+
+命名空间默认 `nexushub`，可在 `application.yml` 的 `iot.alarm-notification` / `iot.realtime-push` 与前端 `VUE_APP_MQTT_NAMESPACE` 中统一改。设备详情页「设备接入」会按当前设备和所属组织直接生成可复制的完整 Topic，接入时照抄即可。
+
+示例（组织 `100001`、设备 `DEV0001`）：
+
+```
+nexushub/100001/DEV0001/up/data        设备发布
+nexushub/100001/DEV0001/up/status      设备发布
+nexushub/100001/DEV0001/down/set       设备订阅
+nexushub/100001/DEV0001/down/get       设备订阅
+```
+
+账号在 `application-dev.yml` 的 `mqtt.users` 里配置：页面只读账号默认只放行上行主题（`+/+/up/#`），需要浏览器订阅 `push` 主题时按同样格式追加即可。
 
 ## 目录结构
 

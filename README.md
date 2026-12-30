@@ -152,8 +152,10 @@ spring:
 
 ```bash
 mvn -DskipTests clean package
-java -jar iot-admin/target/iot-admin.jar --spring.profiles.active=dev
+sh bin/start.sh          # 默认 dev 环境；生产环境：sh bin/start.sh prod
 ```
+
+Windows 直接运行 `bin\run.bat`，参数相同。启动参数（JVM 堆大小等）通过环境变量 `JAVA_OPTS` 覆盖。
 
 首次启动会自动执行 `db/migration/master` 下的脚本，建表并写入基础数据，日志里能看到每个版本号的执行结果。
 

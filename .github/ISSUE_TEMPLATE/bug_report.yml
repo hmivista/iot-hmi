@@ -1,0 +1,67 @@
+name: Bug 报告
+description: 报告一个可以复现的缺陷
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请先阅读 [常见问题](https://github.com/hmivista/iot-hmi#常见问题)，确认不是已知情况。
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题描述
+      description: 期望发生什么，实际发生了什么
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 登录后进入 ...
+        2. 点击 ...
+        3. 观察到 ...
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      description: 仓库 tag 或提交号
+      placeholder: v1.0.0
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及模块
+      options:
+        - 设备接入 / MQTT
+        - 数据（实时 / 历史）
+        - 告警
+        - 报表 / 定时任务
+        - 多租户 / 权限
+        - 前端管理台
+        - 数据库迁移
+        - 其他
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志 / 截图
+      description: 贴关键报错堆栈或界面截图，注意脱敏（IP、账号、Token、数据库密码）
+      render: shell
+
+  - type: input
+    id: env
+    attributes:
+      label: 环境信息
+      description: 操作系统、JDK、MySQL、Redis、浏览器版本
+      placeholder: macOS 14 / JDK 8 / MySQL 8.0.34 / Redis 7.2 / Chrome 120

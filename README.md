@@ -1,5 +1,7 @@
 <div align="center">
 
+<p><b>简体中文</b> | <a href="README.en.md">English</a></p>
+
 <h1>iot-hmi</h1>
 
 <p><b>IoT Platform Foundation</b><br>
@@ -7,15 +9,18 @@
 
 <p>统一设备接入与数据治理 · 实时监控 · 告警联动 · 历史追溯 · 报表分析 · 多租户隔离</p>
 
-<p><a href="http://117.72.207.113:1228/"><b>▶ 在线体验</b></a>　·　<a href="#功能一览">功能一览</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#商业模块">商业模块</a></p>
+<p><a href="http://117.72.207.113:1228/"><b>▶ 在线体验</b></a>　·　<a href="#功能一览">功能一览</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#常见问题">常见问题</a>　·　<a href="#商业模块">商业合作</a></p>
 
 <p>
-<img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-blue">
-<img alt="Java" src="https://img.shields.io/badge/Java-1.8-orange">
+<a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-blue"></a>
+<img alt="Version" src="https://img.shields.io/badge/version-v1.0.0-brightgreen">
+<img alt="Java" src="https://img.shields.io/badge/Java-8-orange">
 <img alt="Spring%20Boot" src="https://img.shields.io/badge/Spring%20Boot-2.5.15-green">
 <img alt="Vue" src="https://img.shields.io/badge/Vue-2.6-42b883">
 <img alt="MQTT" src="https://img.shields.io/badge/MQTT-Netty%20Broker-purple">
 </p>
+
+<p>如果这个项目对你有用，欢迎 <b>Star</b> 支持；需要 Web SCADA 组态、可视化大屏或私有化交付，见 <a href="#商业模块">商业合作</a>。</p>
 
 </div>
 
@@ -30,7 +35,7 @@
 > Web SCADA 组态设计器与可视化大屏是本项目的**商业模块**，不在本仓库中；线上演示里可以直接查看两者的实际效果。
 > 本仓库包含的是可直接上生产的平台本体，可以独立部署、独立使用。
 
-![管理台首页](docs/screenshots/platform-home.png)
+<img src="docs/screenshots/platform-home.png" alt="管理台首页" width="900">
 
 <sub>管理台首页：平台业务全景与数据接入流程，设备、变量、数据、告警、可视化各环节一屏可见</sub>
 
@@ -39,6 +44,7 @@
 ## 目录
 
 - [这是什么](#这是什么)
+- [架构](#架构)
 - [功能一览](#功能一览)
 - [技术栈](#技术栈)
 - [模块结构](#模块结构)
@@ -46,24 +52,44 @@
 - [配置说明](#配置说明)
 - [MQTT 接入](#mqtt-接入)
 - [目录结构](#目录结构)
+- [常见问题](#常见问题)
 - [商业模块](#商业模块)
+- [版本与路线](#版本与路线)
+- [参与贡献](#参与贡献)
 - [协议与致谢](#协议与致谢)
 
 ---
 
 ## 这是什么
 
-如果你要给一套设备做上位机监控系统，通常会卡在这几步：设备怎么接进来、数据怎么存、告警怎么做、界面从哪来。
+为一套设备建设上位机监控系统，需要先解决四个问题：设备如何接入、数据如何存储、异常如何告警、界面从何而来。`iot-hmi` 把这些问题做成了可直接部署的完整平台：
 
-`iot-hmi` 把这些做完了：
+- **设备接入**：内置 MQTT Broker（Netty 实现），设备直连上报；另提供协议解析模块，可扩展 Modbus 与自定义二进制报文
+- **数据存储**：实时值走 Redis 热缓存，历史值落 MySQL 并按设备、变量建索引，一设备一表、按月分区
+- **告警联动**：阈值、离线、恢复三类规则，告警记录可追溯，支持通知与定时任务
+- **管理台**：Vue 2 + Element UI 的完整后台，设备、物模型、变量模板、实时/历史数据、告警、报表、系统监控、组织权限均为现成页面
+- **多租户隔离**：一套服务承载多个组织，各自独立的租户库与账号体系，菜单与按钮级权限可控
 
-- **设备接进来**：内置 MQTT Broker（Netty 实现），设备直连上报；也可通过协议解析模块接 Modbus / 自定义二进制协议
-- **数据存下来**：实时值走 Redis，历史值落 MySQL，按设备、按变量查询
-- **异常能报警**：阈值、离线、恢复，告警记录可追溯
-- **界面能上手**：Vue 2 + Element UI 的管理台，设备、变量、告警、报表、权限都有现成页面
-- **多租户能隔离**：一套服务，多个组织，各自的库、各自的账号
+**无需手写建表脚本**：首次启动自动执行数据库迁移，建表与初始化基础数据（菜单、字典、角色、管理员、根组织）一次完成，版本号与执行结果在日志中可查。
 
-**不需要手写建表脚本**：首次启动会自动执行数据库迁移，建表 + 初始化基础数据（菜单、字典、角色、管理员、根组织）一次完成。
+## 架构
+
+```mermaid
+flowchart LR
+    DEV["现场设备<br/>PLC / 网关 / 传感器"] -->|MQTT TCP 18883| BROKER["内置 MQTT Broker"]
+    BROKER --> PARSER["协议解析与数据归一化"]
+    PARSER --> RT[("Redis<br/>实时值")]
+    PARSER --> HIS[("MySQL<br/>历史值 / 按月分区")]
+    PARSER --> RULE["告警规则引擎"]
+    RULE --> NOTIFY["告警记录与通知"]
+    RT --> WEB["Web 管理台<br/>Vue 2 + Element UI"]
+    HIS --> WEB
+    NOTIFY --> WEB
+    BROKER -.->|WebSocket 8083| WEB
+    WEB --> TENANT["多租户<br/>组织 / 租户库 / 权限"]
+```
+
+设备只需实现 MQTT 客户端并按约定主题收发报文，平台侧负责解析、落库、告警与展示；管理台通过 HTTP 取数、通过 MQTT WebSocket 订阅实时刷新。
 
 ## 功能一览
 
@@ -161,7 +187,7 @@ Windows 直接运行 `bin\run.bat`，参数相同。启动参数（JVM 堆大小
 
 默认端口 **9191**。
 
-### 5. 启动前端
+### 5. 启动前端（开发）
 
 ```bash
 cd iot-ui
@@ -169,7 +195,39 @@ npm install
 npm run dev
 ```
 
-### 6. 登录
+开发服务器默认端口 **80**，打开 <http://localhost> 即可；接口通过 `vue.config.js` 的代理转发到 9191 的后端，无需额外配置跨域。
+
+### 6. 前端生产部署
+
+```bash
+cd iot-ui
+npm install
+npm run build:prod        # 产物在 iot-ui/dist
+```
+
+把 `dist` 交给 nginx，并把 `/prod-api` 反代到后端：
+
+```nginx
+server {
+    listen 80;
+    server_name your-domain.com;
+    root /var/www/iot-hmi/dist;
+    index index.html;
+
+    location / {
+        try_files $uri $uri/ /index.html;   # history 路由必须回退
+    }
+    location /prod-api/ {
+        proxy_pass http://127.0.0.1:9191/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+```
+
+页面标题、接口前缀、MQTT WebSocket 地址都在 `iot-ui/.env.production` 里改，改完重新 `build:prod`。
+
+### 7. 登录
 
 浏览器打开前端地址，默认账号 **admin / admin123**。
 
@@ -237,17 +295,45 @@ nexushub/100001/DEV0001/down/get       设备订阅
 
 ## 目录结构
 
+业务模块见上文「模块结构」，以下是非业务目录：
+
 ```
-iot-ui/
-├── public/          静态资源（帮助文档、图标）
-├── src/
-│   ├── api/         接口封装
-│   ├── views/       页面：device / data / alarm / report / system / monitor
-│   ├── components/  通用组件
-│   ├── lang/        多语言（简中 / 繁中 / English）
-│   └── layout/      布局与菜单
-└── vue.config.js    代理与打包配置
+iot-hmi/
+├── bin/            启动脚本：start.sh（Linux/macOS）、run.bat（Windows）
+├── config/         外部化配置样例
+├── docs/           截图与文档素材
+├── iot-files/      上传文件落盘目录（运行期生成）
+├── .github/        CI 守卫工作流、Issue 模板
+├── .githooks/      提交前守卫（拦截商业模块与敏感文件）
+└── iot-ui/
+    ├── public/     静态资源（帮助文档、图标）
+    ├── src/api/    接口封装
+    ├── src/views/  页面：device / data / alarm / report / system / monitor
+    └── src/lang/   多语言（简中 / 繁中 / English）
 ```
+
+## 常见问题
+
+**启动报错 `Table 'xxx' doesn't exist`**
+确认 `migration.enabled=true`，并查看启动日志里 `db/migration/master` 各版本号的执行结果；手工建过表会导致基线脚本跳过，建议用全新空库重来。
+
+**前端页面空白或接口 404**
+`npm run dev` 时确认后端已在 9191 端口运行；生产环境检查 nginx 是否把 `/prod-api` 反代到后端，以及 `dist` 是否按 history 路由做了 `try_files` 回退。
+
+**设备连不上 Broker**
+先确认 18883（TCP）与 8083（WebSocket）在防火墙/安全组已放行；再核对 `mqtt.broker.auth-enabled` 与 `mqtt.users` 里的账号是否匹配，设备端 ClientId 不要重复。
+
+**浏览器收不到实时数据**
+`VUE_APP_MQTT_WS_URL` 要指向 Broker 的 WebSocket 端口（如 `ws://平台IP:8083/mqtt`）；HTTPS 页面必须用 `wss://`；另外页面账号默认只放行 `up` 主题，订阅 `push` 主题需按 MQTT 接入一节的说明追加权限。
+
+**登录提示验证码错误**
+验证码开关在 `sys_config` 的 `sys.account.captchaEnabled`，演示/内网环境可关掉，公网环境建议保留。
+
+**Redis 未启动会怎样**
+登录态与实时值热缓存依赖 Redis，未启动会直接启动失败或功能异常；Redis 有密码时记得同步 `spring.redis.password`。
+
+**端口被占用**
+默认占用 9191（HTTP）、18883（MQTT TCP）、8083（MQTT WS）、9201（Broker 配置页）；改 `application-dev.yml` 里对应项即可，注意前端 `VUE_APP_MQTT_WS_URL` 也要同步。
 
 ## 商业模块
 
@@ -266,13 +352,35 @@ iot-ui/
 
 ![组态运行画面](docs/screenshots/scada-runtime.png)
 
-需要演示、试用或授权，可以通过仓库的 Issue 或 Discussions 联系作者。
+### 商业合作与咨询
+
+Web SCADA 组态、可视化大屏、多租户私有化部署与定制开发均提供商业授权，交付内容包含源码授权、部署文档与技术支持；教学、个人项目、同行交流同样欢迎。
+
+- 邮箱：**2955730886@qq.com**
+- 微信：扫码添加，备注「iot-hmi」
+
+<img src="docs/contact-wechat.jpg" alt="微信联系" width="220">
+
+> 商业模块源码不在本仓库，请勿通过 Issue 索取；需求沟通建议直接走上述渠道，描述清楚现场规模、设备协议与交付形式。
+
+## 版本与路线
+
+当前版本 **v1.0.0**（2026-12-30 首次开源），变更记录见 [CHANGELOG.md](CHANGELOG.md)。
+
+近期规划：
+
+- 设备接入侧：补充 MQTT 5.0 属性支持与网关子设备模型
+- 数据侧：历史存储支持可插拔时序库（保留 MySQL 默认实现）
+- 管理与运维：容器化部署样例、健康检查与指标导出
+- 文档：英文 README 与接口示例补齐
+
+需求优先级由 Issue 的 👍 与商业客户反馈共同决定。
 
 ## 参与贡献
 
-- 发现 Bug 或有需求：提 Issue，尽量附上版本号、日志和复现步骤
-- 提交代码：Fork 后新建分支，PR 里说明改动点
-- 安全问题：请勿公开提交，直接私下联系
+- 发现 Bug 或有需求：提 [Issue](.github/ISSUE_TEMPLATE/bug_report.yml)，尽量附上版本号、日志和复现步骤
+- 提交代码：Fork 后新建分支，说明改动点，详见 [CONTRIBUTING.md](CONTRIBUTING.md)
+- 安全问题：请勿公开提交，按 [SECURITY.md](SECURITY.md) 的方式私下反馈
 
 ## 协议与致谢
 

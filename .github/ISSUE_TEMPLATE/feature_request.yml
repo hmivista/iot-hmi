@@ -1,0 +1,48 @@
+name: 功能建议
+description: 提出一个新功能或改进
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        功能建议请说明**使用场景**，比"希望支持 X"更容易被采纳。
+        需要 Web SCADA 组态或可视化大屏的，属于商业模块，请勿在此提出（见 README「商业模块」）。
+
+  - type: textarea
+    id: scenario
+    attributes:
+      label: 使用场景
+      description: 你在做什么业务，遇到什么限制
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: 期望的方案
+      description: 你希望平台怎么支持，有替代方案也可以写
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及模块
+      options:
+        - 设备接入 / MQTT
+        - 数据（实时 / 历史）
+        - 告警
+        - 报表 / 定时任务
+        - 多租户 / 权限
+        - 前端管理台
+        - 部署与运维
+        - 文档
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: willing
+    attributes:
+      label: 你是否愿意提交 PR
+      options:
+        - label: 愿意，我可以按讨论结果实现
+        - label: 可以协助测试

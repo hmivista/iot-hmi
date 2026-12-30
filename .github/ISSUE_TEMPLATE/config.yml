@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 商业合作与授权咨询
+    url: mailto:2955730886@qq.com
+    about: Web SCADA 组态、可视化大屏、私有化部署与定制开发
+  - name: 安全问题
+    url: https://github.com/hmivista/iot-hmi/blob/main/SECURITY.md
+    about: 漏洞请勿公开提 Issue，按 SECURITY.md 私下反馈

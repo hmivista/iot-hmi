@@ -50,7 +50,7 @@ Web SCADA 组态与可视化大屏是可选商业模块，多端通用，支持�
 - [目录结构](#目录结构)
 - [常见问题](#常见问题)
 - [商业模块](#商业模块)
-- [版本与路线](#版本与路线)
+- [版本](#版本)
 - [参与贡献](#参与贡献)
 - [协议与致谢](#协议与致谢)
 
@@ -226,25 +226,15 @@ server {
 
 ## 配置说明
 
-服务端配置在 `iot-admin/src/main/resources/application.yml`：
+部署前只需要改三处：
 
-| 配置 | 说明 |
+| 位置 | 作用 |
 | --- | --- |
-| `server.port` | HTTP 端口，默认 9191 |
-| `token.secret` | JWT 签名密钥，**上线必须替换** |
-| `token.expireTime` | 登录有效期（分钟） |
-| `migration.enabled` | 启动时自动迁移，默认 `true` |
-| `migration.dry-run` | 只打印 SQL 不执行 |
-| `migration.fail-fast` | 脚本失败即中止启动，建议保持 `true` |
+| `application.yml` → `server.port` | HTTP 端口，默认 9191 |
+| `application.yml` → `token.secret` | JWT 密钥，**上线必须替换** |
+| `iot-ui/.env.*` | 接口前缀、MQTT WebSocket 地址、页面只读账号 |
 
-前端变量在 `iot-ui/.env.*`：
-
-| 变量 | 说明 |
-| --- | --- |
-| `VUE_APP_BASE_API` | 后端接口前缀 |
-| `VUE_APP_AMAP_SECURITY_CODE` | 高德 JS API 密钥，用地图时填 |
-| `VUE_APP_MQTT_WS_URL` | 浏览器订阅用的 WebSocket 地址 |
-| `VUE_APP_MQTT_USERNAME` / `PASSWORD` | 页面只读账号，别用管理员 |
+端口、迁移开关等其余配置项在文件内都有注释，按需修改。
 
 ## MQTT 接入
 
@@ -305,26 +295,15 @@ iot-hmi/
 
 ## 常见问题
 
-**报错 `Table 'xxx' doesn't exist`**
-确认 `migration.enabled=true` 并看启动日志；手工建过表会让基线脚本跳过，建议用空库重来。
+**报错 `Table 'xxx' doesn't exist`**　确认 `migration.enabled=true` 并看启动日志；手工建过表建议换空库重来。
 
-**前端空白或接口 404**
-开发时确认后端在 9191；线上检查 nginx 的 `/prod-api` 反代与 `try_files` 回退。
+**浏览器收不到实时数据**　`VUE_APP_MQTT_WS_URL` 指向 `ws://平台IP:8083/mqtt`，HTTPS 页面用 `wss://`。
 
-**设备连不上 Broker**
-放行 18883 与 8083；核对 `mqtt.users` 账号，ClientId 不要重复。
+**设备连不上 Broker**　放行 18883 与 8083，核对 `mqtt.users` 账号，ClientId 不要重复。
 
-**浏览器收不到实时数据**
-`VUE_APP_MQTT_WS_URL` 指向 `ws://平台IP:8083/mqtt`，HTTPS 页面用 `wss://`；页面账号默认只放行 `up` 主题。
+**端口被占用**　默认 9191 / 18883 / 8083 / 9201，改配置后同步前端 WS 地址。
 
-**登录提示验证码错误**
-开关在 `sys_config` 的 `sys.account.captchaEnabled`。
-
-**Redis 未启动**
-登录态与实时值依赖 Redis，会直接启动失败；有密码要同步配置。
-
-**端口被占用**
-默认 9191、18883、8083、9201，改配置后记得同步前端 WS 地址。
+其余排查（建表失败、接口 404、验证码、Redis）见 [docs/faq.md](docs/faq.md)。
 
 ## 商业模块
 
@@ -354,18 +333,11 @@ iot-hmi/
 
 > 商业模块源码不在本仓库，请勿通过 Issue 索取。
 
-## 版本与路线
+## 版本
 
-当前 **v1.0.0**（2026-12-30 首次开源），变更记录见 [CHANGELOG.md](CHANGELOG.md)。
+当前 **v1.0.0**（2026-12-30 首次开源），变更见 [CHANGELOG.md](CHANGELOG.md)。
 
-近期规划：
-
-- 接入：MQTT 5.0 属性、网关子设备
-- 数据：历史存储支持可插拔时序库
-- 运维：容器化部署样例、健康检查
-- 文档：接口示例补齐
-
-优先级由 Issue 的 👍 与商业客户反馈决定。
+需求与优先级在 [Issues](https://github.com/hmivista/iot-hmi/issues) 里讨论。
 
 ## 参与贡献
 

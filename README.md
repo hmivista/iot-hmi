@@ -194,25 +194,7 @@ npm install
 npm run build:prod        # 产物在 iot-ui/dist
 ```
 
-`dist` 交给 nginx，`/prod-api` 反代到后端：
-
-```nginx
-server {
-    listen 80;
-    server_name your-domain.com;
-    root /var/www/iot-hmi/dist;
-    index index.html;
-
-    location / {
-        try_files $uri $uri/ /index.html;   # history 路由必须回退
-    }
-    location /prod-api/ {
-        proxy_pass http://127.0.0.1:9191/;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-    }
-}
-```
+`dist` 交给 nginx，把 `/prod-api` 反代到 9191，并让 history 路由回退到 `index.html`。
 
 标题、接口前缀、WS 地址在 `iot-ui/.env.production` 里改，改完重新构建。
 

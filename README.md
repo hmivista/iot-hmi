@@ -1,17 +1,34 @@
-# iot-hmi · 组态物联
+<div align="center">
 
-通用物联网平台底座：统一设备接入与数据治理，提供实时监控、告警联动、历史追溯、报表分析与多租户隔离能力；SCADA 组态与可视化大屏为可选扩展模块。支持私有化部署与二次开发，一个 jar 起服务，前端带完整管理台。
+<h1>iot-hmi</h1>
 
-![License](https://img.shields.io/badge/license-AGPL--3.0-blue)
-![Java](https://img.shields.io/badge/Java-1.8-orange)
-![Spring Boot](https://img.shields.io/badge/Spring%20Boot-2.5.15-green)
-![Vue](https://img.shields.io/badge/Vue-2.6-42b883)
-![MQTT](https://img.shields.io/badge/MQTT-Netty%20Broker-purple)
+<p><b>IoT Platform Foundation</b><br>
+开箱即用的物联网平台底座 · 一个 jar 启动，前端自带完整管理台</p>
+
+<p>统一设备接入与数据治理 · 实时监控 · 告警联动 · 历史追溯 · 报表分析 · 多租户隔离</p>
+
+<p><a href="http://117.72.207.113:1228/"><b>▶ 在线体验</b></a>　·　<a href="#功能一览">功能一览</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#商业模块">商业模块</a></p>
+
+<p>
+<img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-blue">
+<img alt="Java" src="https://img.shields.io/badge/Java-1.8-orange">
+<img alt="Spring%20Boot" src="https://img.shields.io/badge/Spring%20Boot-2.5.15-green">
+<img alt="Vue" src="https://img.shields.io/badge/Vue-2.6-42b883">
+<img alt="MQTT" src="https://img.shields.io/badge/MQTT-Netty%20Broker-purple">
+</p>
+
+</div>
+
+> **在线体验**：<http://117.72.207.113:1228/>　账号 `demo`　密码 `demo123456`
+> 演示环境供快速浏览，数据会定期重置，请勿存放真实业务数据。
+
+通用物联网平台底座：统一设备接入与数据治理，提供实时监控、告警联动、历史追溯、报表分析与多租户隔离能力；SCADA 组态与可视化大屏为可选扩展模块，支持私有化部署与二次开发。
+
+**工程形态**：后端是一颗可执行的 Spring Boot fat jar，内置 MQTT Broker 与数据库自动迁移，`java -jar` 启动即用；前端是配套的 Vue 管理台，设备、变量、告警、报表、系统管理与多租户权限全部现成，不用自己搭页面。
 
 > **关于组态与大屏**
-> 组态画面设计器（SCADA）与可视化大屏是本项目的**商业模块**，不在本仓库中。
+> 组态画面设计器（SCADA）与可视化大屏是本项目的**商业模块**，不在本仓库中；线上演示里可以直接看到两者的实际效果。
 > 本仓库包含的是可直接上生产的平台本体，可以独立部署、独立使用。
-> 想了解组态/大屏的效果或授权方式，见文末「商业模块」。
 
 ---
 
@@ -213,6 +230,8 @@ iot-ui/
 
 - **组态画面设计器**：拖拽画布、图库、变量绑定、动画、导出运行版 HTML、分享链接
 - **可视化大屏**：大屏设计、数据源编排、发布与分享
+
+**在线看效果**：<http://117.72.207.113:1228/>，账号 `demo`，密码 `demo123456`。登录后从左侧菜单进入「组态画面」与「数据驾驶舱」即可体验。
 
 需要演示、试用或授权，可以通过仓库的 Issue 或 Discussions 联系作者。
 

@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.iot.device.mapper.IotDeviceMapper">
+
+    <resultMap type="IotDevice" id="IotDeviceResult">
+        <id property="deviceId" column="device_id" />
+        <result property="deviceNo" column="device_no" />
+        <result property="deptNo" column="dept_no" />
+        <result property="deviceName" column="device_name" />
+        <result property="varTplId" column="var_tpl_id" />
+        <result property="varTplName" column="var_tpl_name" />
+        <result property="groupEnabled" column="group_enabled" />
+        <result property="deptId" column="dept_id" />
+        <result property="deptName" column="dept_name" />
+        <result property="longitude" column="longitude" />
+        <result property="latitude" column="latitude" />
+        <result property="addressDetail" column="address_detail" />
+        <result property="imagePath" column="image_path" />
+        <result property="sort" column="sort" />
+        <result property="onlineStatus" column="online_status" />
+        <result property="lastOnlineTime" column="last_online_time" />
+        <result property="lastOfflineTime" column="last_offline_time" />
+        <result property="lastActiveTime" column="last_active_time" />
+        <result property="disable" column="disable" />
+        <result property="delFlag" column="del_flag" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <!-- 列表不查 scada_links：该字段只在设备详情里用，避免列表把几 KB 的 JSON 一起返回 -->
+    <sql id="selectIotDeviceColumns">
+        d.device_id, d.device_no, d.device_name, d.var_tpl_id, d.dept_id, d.dept_no,
+        d.longitude, d.latitude, d.address_detail, d.image_path, d.sort,
+        d.online_status, d.last_online_time, d.last_offline_time, d.last_active_time,
+        d.disable, d.del_flag, d.create_by, d.create_time, d.update_by,
+        d.update_time, d.remark
+    </sql>
+
+    <sql id="selectIotDeviceFrom">
+        from iot_device d
+        left join iot_var_template t on d.var_tpl_id = t.var_tpl_id and t.del_flag = '0'
+        left join sys_dept sd on d.dept_id = sd.dept_id
+    </sql>
+
+    <sql id="selectIotDeviceVo">
+        select <include refid="selectIotDeviceColumns"/>, t.var_tpl_name, t.group_enabled, sd.dept_name
+        <include refid="selectIotDeviceFrom"/>
+    </sql>
+
+    <select id="selectIotDeviceList" parameterType="IotDevice" resultMap="IotDeviceResult">
+        <include refid="selectIotDeviceVo"/>
+        <where>
+            d.del_flag = '0'
+            <if test="deviceNo != null and deviceNo != ''"> and d.device_no like concat('%', #{deviceNo}, '%')</if>
+            <if test="deviceName != null and deviceName != ''"> and d.device_name like concat('%', #{deviceName}, '%')</if>
+            <if test="deptId != null">
+                and (d.dept_id = #{deptId} OR d.dept_id IN ( SELECT s.dept_id FROM sys_dept s WHERE find_in_set(#{deptId}, ancestors) ))
+            </if>
+            <if test="varTplId != null"> and d.var_tpl_id = #{varTplId}</if>
+            <if test="onlineStatus != null and onlineStatus != ''"> and d.online_status = #{onlineStatus}</if>
+            <if test="disable != null and disable != ''"> and d.disable = #{disable}</if>
+            ${params.dataScope}
+        </where>
+        order by d.sort asc, d.create_time desc
+    </select>
+
+    <select id="selectIotDeviceByDeviceId" parameterType="Long" resultMap="IotDeviceResult">
+        select <include refid="selectIotDeviceColumns"/>,
+               t.var_tpl_name, t.group_enabled, sd.dept_name
+        <include refid="selectIotDeviceFrom"/>
+        where d.device_id = #{deviceId} and d.del_flag = '0'
+    </select>
+
+    <select id="selectIotDeviceByDeviceNo" resultMap="IotDeviceResult">
+        <include refid="selectIotDeviceVo"/>
+        where d.device_no = #{deviceNo} and d.del_flag = '0'
+        limit 1
+    </select>
+
+    <select id="selectMaxDeviceNo" parameterType="String" resultType="String">
+        select max(device_no) from iot_device where device_no like #{prefix}
+    </select>
+
+    <insert id="insertIotDevice" parameterType="IotDevice" useGeneratedKeys="true" keyProperty="deviceId">
+        insert into iot_device
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="deviceNo != null">device_no,</if>
+            <if test="deviceName != null">device_name,</if>
+            <if test="varTplId != null">var_tpl_id,</if>
+            <if test="deptId != null">dept_id,</if>
+            <if test="deptNo != null and deptNo != ''">dept_no,</if>
+            <if test="longitude != null">longitude,</if>
+            <if test="latitude != null">latitude,</if>
+            <if test="addressDetail != null">address_detail,</if>
+            <if test="imagePath != null">image_path,</if>
+            <if test="sort != null">sort,</if>
+            <if test="onlineStatus != null">online_status,</if>
+            <if test="lastOnlineTime != null">last_online_time,</if>
+            <if test="lastOfflineTime != null">last_offline_time,</if>
+            <if test="disable != null">disable,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="deviceNo != null">#{deviceNo},</if>
+            <if test="deviceName != null">#{deviceName},</if>
+            <if test="varTplId != null">#{varTplId},</if>
+            <if test="deptId != null">#{deptId},</if>
+            <if test="deptNo != null and deptNo != ''">#{deptNo},</if>
+            <if test="longitude != null">#{longitude},</if>
+            <if test="latitude != null">#{latitude},</if>
+            <if test="addressDetail != null">#{addressDetail},</if>
+            <if test="imagePath != null">#{imagePath},</if>
+            <if test="sort != null">#{sort},</if>
+            <if test="onlineStatus != null">#{onlineStatus},</if>
+            <if test="lastOnlineTime != null">#{lastOnlineTime},</if>
+            <if test="lastOfflineTime != null">#{lastOfflineTime},</if>
+            <if test="disable != null">#{disable},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateIotDevice" parameterType="IotDevice">
+        update iot_device
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="deviceNo != null">device_no = #{deviceNo},</if>
+            <if test="deviceName != null">device_name = #{deviceName},</if>
+            var_tpl_id = #{varTplId},
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="longitude != null">longitude = #{longitude},</if>
+            <if test="latitude != null">latitude = #{latitude},</if>
+            <if test="addressDetail != null">address_detail = #{addressDetail},</if>
+            <if test="imagePath != null">image_path = #{imagePath},</if>
+            <if test="sort != null">sort = #{sort},</if>
+            <if test="disable != null">disable = #{disable},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where device_id = #{deviceId}
+    </update>
+
+    <select id="selectStaleOnlineDevices" resultMap="IotDeviceResult">
+        select d.device_id, d.device_no, d.dept_no, d.device_name,
+               d.online_status, d.last_online_time, d.last_offline_time, d.last_active_time,
+               d.disable, d.del_flag
+        from iot_device d
+        where d.del_flag = '0'
+          and d.online_status = '1'
+          and (d.last_active_time is null or d.last_active_time &lt; #{deadline})
+    </select>
+
+    <!-- 只推进活跃时间，绝不碰 online_status / last_online_time：
+         last_online_time 是状态报文的排序键，被心跳推到未来会让后续正常 offline 报文
+         因「时间更早」被判为乱序丢弃，PLC 断电反而报不上来。 -->
+    <update id="touchActiveTime">
+        update iot_device
+        set last_active_time = greatest(coalesce(last_active_time, '1970-01-01 00:00:00'), #{activeAt}),
+            update_time = now()
+        where device_id = #{deviceId}
+          and del_flag = '0'
+    </update>
+
+    <update id="updateOnlineStatusIfNewer">
+        update iot_device
+        set online_status = #{onlineStatus},
+            last_online_time = case when #{onlineStatus} = '1' then #{eventTime} else last_online_time end,
+            last_offline_time = case when #{onlineStatus} = '0' then #{eventTime} else last_offline_time end,
+            last_active_time = greatest(coalesce(last_active_time, '1970-01-01 00:00:00'), #{eventTime}),
+            update_time = now()
+        where device_id = #{deviceId}
+          and del_flag = '0'
+          and #{eventTime} &gt;= greatest(
+              coalesce(last_online_time, '1970-01-01 00:00:00'),
+              coalesce(last_offline_time, '1970-01-01 00:00:00')
+          )
+    </update>
+
+    <update id="deleteIotDeviceByDeviceId" parameterType="Long">
+        update iot_device set del_flag = '2' where device_id = #{deviceId}
+    </update>
+
+    <update id="deleteIotDeviceByDeviceIds" parameterType="String">
+        update iot_device set del_flag = '2' where device_id in
+        <foreach item="deviceId" collection="array" open="(" separator="," close=")">
+            #{deviceId}
+        </foreach>
+    </update>
+
+    <update id="updateIotDeviceSort" parameterType="IotDevice">
+        update iot_device set sort = #{sort} where device_id = #{deviceId}
+    </update>
+
+</mapper>

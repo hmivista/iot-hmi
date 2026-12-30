@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>iot-service</artifactId>
+        <groupId>com.iot</groupId>
+        <version>3.9.1</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>iot-data</artifactId>
+
+    <dependencies>
+        <!-- 通用工具 -->
+        <dependency>
+            <groupId>com.iot</groupId>
+            <artifactId>iot-common</artifactId>
+        </dependency>
+
+        <!-- 设备域元数据（设备/变量模板定义与查询） -->
+        <dependency>
+            <groupId>com.iot</groupId>
+            <artifactId>iot-device</artifactId>
+        </dependency>
+
+        <!-- MQTT uplink payload parsing -->
+        <dependency>
+            <groupId>com.iot</groupId>
+            <artifactId>iot-parser</artifactId>
+        </dependency>
+
+        <!-- 设备在线状态巡检需要枚举租户并切换租户上下文（跨库扫 online 设备）；
+             依赖方向 tenant → common/system，不反向依赖 data，无循环。 -->
+        <dependency>
+            <groupId>com.iot</groupId>
+            <artifactId>iot-tenant</artifactId>
+        </dependency>
+
+        <!-- 单元测试（JUnit 5），仅 test 作用域，不进产物;
+             这里只引 junit-jupiter 而不引整个 starter-test，
+             避免为了跑纯逻辑测试把 mockito/spring-test 一并拖进依赖树 -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+</dependencies>
+
+    <properties>
+        <maven.compiler.source>8</maven.compiler.source>
+        <maven.compiler.target>8</maven.compiler.target>
+    </properties>
+
+</project>

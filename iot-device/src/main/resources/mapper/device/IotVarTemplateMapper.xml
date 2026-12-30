@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.iot.device.mapper.IotVarTemplateMapper">
+
+    <resultMap type="IotVarTemplate" id="IotVarTemplateResult">
+        <id property="varTplId" column="var_tpl_id" />
+        <result property="varTplNo" column="var_tpl_no" />
+        <result property="varTplName" column="var_tpl_name" />
+        <result property="deptId" column="dept_id" />
+        <result property="deptName" column="dept_name" />
+        <result property="sort" column="sort" />
+        <result property="groupEnabled" column="group_enabled" />
+        <result property="delFlag" column="del_flag" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+        <result property="varItemCount" column="var_item_count" />
+        <result property="deviceBindCount" column="device_bind_count" />
+    </resultMap>
+
+    <sql id="selectIotVarTemplateVo">
+        select t.var_tpl_id, t.var_tpl_no, t.var_tpl_name, t.dept_id, t.sort, t.group_enabled,
+               t.del_flag, t.create_by, t.create_time, t.update_by, t.update_time, t.remark,
+               d.dept_name,
+               (select count(1) from iot_var_tpl_item i where i.var_tpl_id = t.var_tpl_id and i.del_flag = '0') as var_item_count,
+               (select count(1) from iot_device d2 where d2.var_tpl_id = t.var_tpl_id and d2.del_flag = '0') as device_bind_count
+        from iot_var_template t
+        left join sys_dept d on t.dept_id = d.dept_id
+    </sql>
+
+    <select id="selectIotVarTemplateList" parameterType="IotVarTemplate" resultMap="IotVarTemplateResult">
+        <include refid="selectIotVarTemplateVo"/>
+        <where>
+            t.del_flag = '0'
+            <if test="varTplNo != null and varTplNo != ''"> and t.var_tpl_no like concat('%', #{varTplNo}, '%')</if>
+            <if test="varTplName != null and varTplName != ''"> and t.var_tpl_name like concat('%', #{varTplName}, '%')</if>
+            <if test="deptId != null">
+                and (t.dept_id = #{deptId} OR t.dept_id IN ( SELECT s.dept_id FROM sys_dept s WHERE find_in_set(#{deptId}, ancestors) ))
+            </if>
+            ${params.dataScope}
+        </where>
+        order by t.sort asc, t.create_time desc
+    </select>
+
+    <select id="selectIotVarTemplateByVarTplId" parameterType="Long" resultMap="IotVarTemplateResult">
+        <include refid="selectIotVarTemplateVo"/>
+        where t.var_tpl_id = #{varTplId} and t.del_flag = '0'
+    </select>
+
+    <select id="selectMaxVarTplNo" parameterType="String" resultType="String">
+        select max(var_tpl_no) from iot_var_template where var_tpl_no like #{prefix}
+    </select>
+
+    <insert id="insertIotVarTemplate" parameterType="IotVarTemplate" useGeneratedKeys="true" keyProperty="varTplId">
+        insert into iot_var_template
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="varTplNo != null">var_tpl_no,</if>
+            <if test="varTplName != null">var_tpl_name,</if>
+            <if test="deptId != null">dept_id,</if>
+            <if test="sort != null">sort,</if>
+            <if test="groupEnabled != null">group_enabled,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="varTplNo != null">#{varTplNo},</if>
+            <if test="varTplName != null">#{varTplName},</if>
+            <if test="deptId != null">#{deptId},</if>
+            <if test="sort != null">#{sort},</if>
+            <if test="groupEnabled != null">#{groupEnabled},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateIotVarTemplate" parameterType="IotVarTemplate">
+        update iot_var_template
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="varTplName != null">var_tpl_name = #{varTplName},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="sort != null">sort = #{sort},</if>
+            <if test="groupEnabled != null">group_enabled = #{groupEnabled},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where var_tpl_id = #{varTplId}
+    </update>
+
+    <update id="deleteIotVarTemplateByVarTplId" parameterType="Long">
+        update iot_var_template set del_flag = '2' where var_tpl_id = #{varTplId}
+    </update>
+
+    <update id="deleteIotVarTemplateByVarTplIds" parameterType="String">
+        update iot_var_template set del_flag = '2' where var_tpl_id in
+        <foreach item="varTplId" collection="array" open="(" separator="," close=")">
+            #{varTplId}
+        </foreach>
+    </update>
+
+    <update id="updateIotVarTemplateSort" parameterType="IotVarTemplate">
+        update iot_var_template set sort = #{sort} where var_tpl_id = #{varTplId}
+    </update>
+</mapper>

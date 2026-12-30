@@ -1,0 +1,27 @@
+# 由平台 MQTT 配置页生成（页面地址 http://<平台IP>:9201/）。
+# 启动时由 application-*.yml 的 spring.config.import 读取，优先级高于 jar 内的 mqtt 配置。
+# 手改这个文件后要重启平台才生效；在页面上点“保存并应用”会同时刷新文件与运行中的 Broker。
+
+mqtt:
+  enabled: true
+  connection-mode: 'internal'
+
+  broker:
+    port: 18883
+    web-socket-port: 8083
+    web-socket-enabled: true
+    auth-enabled: true
+    keep-alive: 60
+    session-expiry: 3600
+    max-message-size: 8388608
+    users:
+      - username: 'web'
+        password: 'change-me'
+        topics:
+          - '+/+/up/#'
+
+  emqx:
+    broker-url: ''
+    client-id: ''
+    username: ''
+    password: ''

@@ -1,0 +1,130 @@
+# 项目相关配置
+project:
+  # 名称
+  name: Nexus
+  # 版本
+  version: 3.9.1
+  # 版权年份
+  copyrightYear: 2026
+  # 获取ip地址开关
+  addressEnabled: false
+  # 验证码类型 math 数字计算 char 字符验证
+  captchaType: math
+
+# 开发环境配置
+server:
+  # 服务器的HTTP端口，默认为9090/9191
+  port: 9191
+  servlet:
+    # 应用的访问路径
+    context-path: /
+  tomcat:
+    # tomcat的URI编码
+    uri-encoding: UTF-8
+    # 连接数满后的排队数，默认为100
+    accept-count: 1000
+    threads:
+      # tomcat最大线程数，默认为200
+      max: 800
+      # Tomcat启动初始化的线程数，默认值10
+      min-spare: 100
+
+# 日志配置
+logging:
+  level:
+    com.iot: debug
+    org.springframework: warn
+
+# 用户配置
+user:
+  password:
+    # 密码最大错误次数
+    maxRetryCount: 5
+    # 密码锁定时间（默认10分钟）
+    lockTime: 10
+
+# Spring配置
+spring:
+  # 资源信息
+  messages:
+    # 国际化资源文件路径
+    basename: i18n/messages
+  # 环境配置，开发环境配置dev，生产环境配置prod
+  profiles:
+    active: prod
+  # 文件上传
+  servlet:
+    multipart:
+      # 单个文件大小
+      max-file-size: 10MB
+      # 设置总上传的文件大小
+      max-request-size: 20MB
+  # 服务模块
+  devtools:
+    restart:
+      # 热部署开关
+      enabled: false
+
+# token配置
+token:
+  # 令牌自定义标识
+  header: Authorization
+  # 令牌密钥
+  secret: please-change-me-in-production
+  # 令牌有效期，单位【分钟】。720 = 12 小时。
+  # 有效期在每次请求时自动续期（TokenService.verifyToken 里剩余不足 20 分钟就刷新），
+  # 所以这个值实际代表「最长闲置多久会掉线」。
+  # 注意：前端登录页那个勾选框是「记住密码」（只回填账号密码），
+  # 不做「保持登录」，因此这里不需要为它放大有效期。
+  expireTime: 720
+
+# MyBatis配置
+mybatis:
+  # 搜索指定包别名
+  typeAliasesPackage: com.iot.**.domain
+  # 配置mapper的扫描，找到所有的mapper.xml映射文件
+  mapperLocations: classpath*:mapper/**/*Mapper.xml
+  # 加载全局的配置文件
+  configLocation: classpath:mybatis/mybatis-config.xml
+
+# PageHelper分页插件
+pagehelper:
+  helperDialect: mysql
+  supportMethodsArguments: true
+  params: count=countSql
+
+# 防盗链配置
+referer:
+  # 防盗链开关
+  enabled: false
+  # 允许的域名列表
+  allowed-domains: 127.0.0.1,ruoyi.vip,www.ruoyi.vip
+
+# 防止XSS攻击
+xss:
+  # 过滤开关
+  enabled: true
+  # 排除链接（多个用逗号分隔）
+  excludes: /system/notice
+  # 匹配链接
+  urlPatterns: /system/*,/monitor/*,/tool/*
+
+# 设备在线状态巡检（平台侧超时兜底）
+#
+# 采集器会主动上报 PLC 断电/断网与正常退出的离线报文，但若采集器进程还活着、
+# MQTT 连接也在、线程却卡死不再发任何报文，平台就永远显示在线而数据冻结。
+# 因此平台反向判定：超过 timeout-ms 没有收到任何报文，即认为设备已不可用。
+#
+# 判据是 last_active_time（每次报文都会推进，心跳也算），不是 last_online_time：
+# 后者参与报文时间戳排序，被心跳推进会导致真正的 offline 报文被判乱序丢弃。
+#
+# 部署顺序：平台与采集器必须在同一批次升级。旧采集器不发心跳，
+# 升级平台后所有设备会在 timeout-ms 后被判离线。
+device:
+  watchdog:
+    # 超时阈值：多久没消息就判离线。建议 >= 采集器 status-heartbeat-interval-ms 的 3 倍
+    timeout-ms: 180000
+    # 巡检间隔
+    interval-ms: 30000
+    # 启动后首次巡检延迟，避开应用启动时的数据库与连接池预热
+    initial-delay-ms: 90000

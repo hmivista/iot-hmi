@@ -1,0 +1,329 @@
+.iot-notification.el-notification {
+  --iot-alert-accent: #0a84ff;
+  --iot-alert-glow: rgba(10, 132, 255, 0.12);
+  --iot-alert-surface: rgba(255, 255, 255, 0.66);
+  --iot-alert-surface-end: rgba(246, 247, 250, 0.58);
+  --iot-alert-border: rgba(255, 255, 255, 0.82);
+  --iot-alert-title: #1d1d1f;
+  --iot-alert-subtitle: #515154;
+  --iot-alert-body: #48484a;
+  --iot-alert-muted: #8e8e93;
+  --iot-alert-chip: rgba(118, 118, 128, 0.09);
+  --iot-alert-chip-border: rgba(60, 60, 67, 0.06);
+
+  width: 320px;
+  max-width: calc(100vw - 28px);
+  box-sizing: border-box;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--iot-alert-border);
+  border-radius: 16px;
+  background:
+    linear-gradient(145deg, var(--iot-alert-surface), var(--iot-alert-surface-end));
+  box-shadow:
+    0 18px 44px rgba(31, 35, 48, 0.14),
+    0 4px 12px rgba(31, 35, 48, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(32px) saturate(185%);
+  -webkit-backdrop-filter: blur(32px) saturate(185%);
+  cursor: pointer;
+  isolation: isolate;
+  transition:
+    top 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+  animation: iot-alert-enter 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.iot-notification.el-notification:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 22px 52px rgba(31, 35, 48, 0.17),
+    0 5px 14px rgba(31, 35, 48, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.94);
+}
+
+.iot-notification.el-notification::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 11% 16%, var(--iot-alert-glow), transparent 38%);
+  pointer-events: none;
+}
+
+.iot-notification.el-notification::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 22px;
+  right: 22px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
+
+.iot-notification--presence-online.el-notification {
+  --iot-alert-accent: #34c759;
+  --iot-alert-glow: rgba(52, 199, 89, 0.14);
+}
+
+.iot-notification--presence-offline.el-notification {
+  --iot-alert-accent: #ff9f0a;
+  --iot-alert-glow: rgba(255, 159, 10, 0.15);
+}
+
+.iot-notification--alarm.el-notification,
+.iot-notification--alarm-critical.el-notification {
+  --iot-alert-accent: #ff3b30;
+  --iot-alert-glow: rgba(255, 59, 48, 0.18);
+}
+
+/* Distinct from presence-online green / presence-offline orange */
+.iot-notification--alarm-normal.el-notification {
+  --iot-alert-accent: #af52de;
+  --iot-alert-glow: rgba(175, 82, 222, 0.16);
+}
+
+.iot-notification--alarm-important.el-notification {
+  --iot-alert-accent: #ff2d55;
+  --iot-alert-glow: rgba(255, 45, 85, 0.16);
+}
+
+.iot-notification--alarm-recovery.el-notification {
+  --iot-alert-accent: #0a84ff;
+  --iot-alert-glow: rgba(10, 132, 255, 0.14);
+}
+
+.iot-notification .el-notification__group {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin: 0;
+  padding: 13px 34px 12px 15px;
+}
+
+.iot-notification .el-notification__icon,
+.iot-notification .el-notification__title {
+  display: none;
+}
+
+.iot-notification .el-notification__content {
+  margin: 0;
+  color: var(--iot-alert-title);
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+}
+
+.iot-notification .el-notification__closeBtn {
+  top: 12px;
+  right: 12px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: var(--iot-alert-muted);
+  font-size: 13px;
+  line-height: 20px;
+  text-align: center;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.iot-notification .el-notification__closeBtn:hover {
+  background: rgba(60, 60, 67, 0.1);
+  color: var(--iot-alert-title);
+}
+
+.iot-alert-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.iot-alert-card__header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.iot-alert-card__icon {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--iot-alert-accent);
+  box-shadow:
+    0 4px 12px var(--iot-alert-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+.iot-alert-card__icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.iot-alert-card__icon--presence-online {
+  background: rgba(52, 199, 89, 0.14);
+}
+
+.iot-alert-card__icon--presence-offline {
+  background: rgba(255, 159, 10, 0.16);
+}
+
+.iot-alert-card__icon--alarm,
+.iot-alert-card__icon--alarm-critical {
+  background: rgba(255, 59, 48, 0.14);
+}
+
+.iot-alert-card__icon--alarm-normal {
+  background: rgba(175, 82, 222, 0.14);
+}
+
+.iot-alert-card__icon--alarm-important {
+  background: rgba(255, 45, 85, 0.14);
+}
+
+.iot-alert-card__icon--alarm-recovery {
+  background: rgba(10, 132, 255, 0.14);
+}
+
+.iot-alert-card__headline {
+  min-width: 0;
+}
+
+.iot-alert-card__title {
+  color: var(--iot-alert-title);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.iot-alert-card__subtitle {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--iot-alert-subtitle);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.iot-alert-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 9px;
+  border: 1px solid var(--iot-alert-chip-border);
+  border-radius: 9px;
+  background: var(--iot-alert-chip);
+}
+
+.iot-alert-card__meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.iot-alert-card__meta-label {
+  flex: 0 0 auto;
+  color: var(--iot-alert-muted);
+  white-space: nowrap;
+}
+
+.iot-alert-card__meta-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--iot-alert-body);
+  font-weight: 500;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.iot-alert-card__detail {
+  color: var(--iot-alert-body);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.iot-alert-card__hint {
+  color: var(--iot-alert-muted);
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+/* Dark frosted glass — retained but not applied for now.
+   Re-enable by adding class `iot-notification--dark-glass` on the notification. */
+html[theme^='dark'] .iot-notification.iot-notification--dark-glass.el-notification {
+  --iot-alert-surface: rgba(46, 46, 49, 0.72);
+  --iot-alert-surface-end: rgba(28, 28, 30, 0.66);
+  --iot-alert-border: rgba(255, 255, 255, 0.14);
+  --iot-alert-title: #f5f5f7;
+  --iot-alert-subtitle: #d1d1d6;
+  --iot-alert-body: #c7c7cc;
+  --iot-alert-muted: #aeaeb2;
+  --iot-alert-chip: rgba(118, 118, 128, 0.2);
+  --iot-alert-chip-border: rgba(255, 255, 255, 0.07);
+
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.32),
+    0 4px 12px rgba(0, 0, 0, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+html[theme^='dark'] .iot-notification.iot-notification--dark-glass.el-notification::after {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+html[theme^='dark'] .iot-notification.iot-notification--dark-glass .el-notification__closeBtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .iot-notification.el-notification {
+    --iot-alert-surface: rgba(255, 255, 255, 0.96);
+    --iot-alert-surface-end: rgba(246, 247, 250, 0.96);
+  }
+
+  html[theme^='dark'] .iot-notification.iot-notification--dark-glass.el-notification {
+    --iot-alert-surface: rgba(46, 46, 49, 0.97);
+    --iot-alert-surface-end: rgba(28, 28, 30, 0.97);
+  }
+}
+
+@keyframes iot-alert-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 480px) {
+  .iot-notification.el-notification {
+    width: calc(100vw - 20px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .iot-notification.el-notification {
+    animation: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,700 @@
+#app {
+
+  // 父菜单展开/收起子菜单：Element 的过渡类名是 .collapse-transition（没有 el- 前缀），
+  // 之前写的 .el-collapse-transition 从未命中，菜单一直走默认 0.3s。这里统一提速到 0.15s。
+  .sidebar-container .collapse-transition {
+    transition: height 0.15s ease-out,
+      padding-top 0.15s ease-out,
+      padding-bottom 0.15s ease-out !important;
+  }
+
+  html[theme='blue-gradient'] & .sidebar-container,
+  html[theme='blue-gradient'] & .sidebar-container .has-logo {
+    background: linear-gradient(180deg, #163b91 0%, #4b86e8 100%) !important;
+  }
+
+  html[theme='blue-gradient'] & .sidebar-container .el-menu,
+  html[theme='blue-gradient'] & .sidebar-container .el-scrollbar__wrap,
+  html[theme='blue-gradient'] & .sidebar-container .el-scrollbar__view {
+    background: transparent !important;
+  }
+
+  html[theme='green-gradient'] & .sidebar-container,
+  html[theme='green-gradient'] & .sidebar-container .has-logo {
+    background: linear-gradient(180deg, #14532d 0%, #3fae55 100%) !important;
+  }
+
+  html[theme='purple-gradient'] & .sidebar-container,
+  html[theme='purple-gradient'] & .sidebar-container .has-logo {
+    background: linear-gradient(180deg, #3b0764 0%, #8b5cf6 100%) !important;
+  }
+
+  html[theme='orange-gradient'] & .sidebar-container,
+  html[theme='orange-gradient'] & .sidebar-container .has-logo {
+    background: linear-gradient(180deg, #c76b16 0%, #f59e0b 100%) !important;
+  }
+
+  html[theme='green-gradient'] & .sidebar-container .el-menu,
+  html[theme='green-gradient'] & .sidebar-container .el-scrollbar__wrap,
+  html[theme='green-gradient'] & .sidebar-container .el-scrollbar__view,
+  html[theme='purple-gradient'] & .sidebar-container .el-menu,
+  html[theme='purple-gradient'] & .sidebar-container .el-scrollbar__wrap,
+  html[theme='purple-gradient'] & .sidebar-container .el-scrollbar__view,
+  html[theme='orange-gradient'] & .sidebar-container .el-menu,
+  html[theme='orange-gradient'] & .sidebar-container .el-scrollbar__wrap,
+  html[theme='orange-gradient'] & .sidebar-container .el-scrollbar__view {
+    background: transparent !important;
+  }
+
+  // 左侧品牌区与渐变侧栏同色：避免白色 logo 条与蓝色菜单硬拼接
+  html[theme='blue-gradient'] & .navbar .sidebar-logo-container {
+    background: #163b91 !important;
+  }
+
+  html[theme='green-gradient'] & .navbar .sidebar-logo-container {
+    background: #14532d !important;
+  }
+
+  html[theme='purple-gradient'] & .navbar .sidebar-logo-container {
+    background: #3b0764 !important;
+  }
+
+  html[theme='orange-gradient'] & .navbar .sidebar-logo-container {
+    background: #c76b16 !important;
+  }
+
+  html[theme$='-gradient'] & .navbar .sidebar-logo-container {
+    .sidebar-title,
+    .sidebar-title-mini {
+      color: #ffffff !important;
+    }
+  }
+
+  // 品牌区下边框与底部 menu-bottom 的上边框用同一套颜色（渐变 白28% / 浅色 深16% / 暗色 白20%），
+  // 上下一呼应，视觉上是一条贯穿侧栏的分隔系统，不再是孤立的一根线
+  html[theme$='-gradient'] & .navbar .sidebar-logo-container {
+    --logo-border-color: rgba(255, 255, 255, 0.28);
+  }
+
+  html[theme^='dark'] & .navbar .sidebar-logo-container {
+    --logo-border-color: rgba(255, 255, 255, 0.2);
+  }
+
+  // 顶栏底边线：浅色/渐变主题是白底，用深色 16%；暗色主题是深底，用白色 20%
+  // 品牌区的下边框默认继承同一个变量，两边底色一致时必然是同一条像素行、同一个颜色；
+  // 渐变主题品牌区是彩块，单独用白色半透明（见上面的 --logo-border-color）
+  html[theme$='-gradient'] & .navbar {
+    --navbar-divider: rgba(15, 23, 42, 0.16);
+  }
+
+  html[theme^='dark'] & .navbar {
+    --navbar-divider: rgba(255, 255, 255, 0.2);
+  }
+
+  // 渐变主题下侧栏与内容区之间给一道边界，去掉顶部的深色接缝
+  html[theme$='-gradient'] & .sidebar-container {
+    border-top-color: transparent;
+    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.08), 2px 0 10px rgba(15, 23, 42, 0.10);
+  }
+
+  .sidebar-container .el-menu {
+    box-sizing: border-box;
+  }
+
+  // 品牌区宽度跟随侧栏一起收缩（.28s），底色变化单独提速，避免白的来得太慢
+  .navbar .sidebar-logo-container {
+    // 品牌区宽度永远等于侧栏基准宽度，不向外溢出
+    -webkit-transition: width .28s cubic-bezier(.4, 0, .2, 1), background-color .16s ease;
+    transition: width .28s cubic-bezier(.4, 0, .2, 1), background-color .16s ease;
+  }
+
+  // 折叠态：品牌区按标题完整排版所需的像素宽度展开（由 Logo.vue 计算到 --brand-collapse-width），
+  // 用具体像素值而不是 max-content，宽度才能参与 .28s 过渡动画
+  .hideSidebar .navbar .sidebar-logo-container {
+    width: var(--brand-collapse-width, 200px) !important;
+    min-width: 200px;
+    max-width: calc(100vw - 320px);
+
+    .sidebar-logo-link {
+      width: 100%;
+      // 折叠态品牌区从侧栏左边缘起排，logo 正对上面的图标列，不再整组居中
+      justify-content: flex-start;
+    }
+
+    .sidebar-logo {
+      // 间距由 link 的 padding / gap 控制
+      margin-left: 0;
+      margin-right: 0;
+    }
+
+    .sidebar-title {
+      opacity: 1 !important;
+      pointer-events: auto;
+      // 不再参与压缩，按文字内容取宽
+      flex: 0 0 auto;
+      min-width: auto;
+    }
+
+    .title {
+      // 折叠态取消省略号，整段标题都露出来；字号由 fitTitle 下发，极长标题才会缩小
+      // 宽度过渡期间文字不越过品牌区边界，结束后自然完整显示
+      overflow: hidden;
+      text-overflow: clip;
+    }
+
+    // 折叠后不再显示首字母
+    .sidebar-title-mini {
+      opacity: 0 !important;
+      transition-delay: 0s;
+    }
+  }
+
+  // 折叠态下的品牌区转白，和顶部栏融成一片，标题回到浅底可读的品牌色
+  html[theme$='-gradient'] & .hideSidebar .navbar .sidebar-logo-container {
+    background: #ffffff !important;
+    // 折叠后品牌区与顶栏同底色，线也交回同一个变量，保证接缝处不断线
+    --logo-border-color: var(--navbar-divider);
+
+    .sidebar-title {
+      color: var(--base-logo-title-color) !important;
+    }
+  }
+
+  html[theme$='-gradient'] & .sidebar-container .menu-bottom {
+    background: rgba(255, 255, 255, 0.08);
+    border-top-color: rgba(255, 255, 255, 0.28);
+    margin-top: 10px;
+  }
+
+  html[theme^='light'] & .sidebar-container .menu-bottom {
+    background: rgba(15, 23, 42, 0.03);
+    border-top-color: rgba(15, 23, 42, 0.16);
+    margin-top: 10px;
+  }
+
+  html[theme^='dark'] & .sidebar-container .menu-bottom {
+    background: rgba(255, 255, 255, 0.06);
+    border-top-color: rgba(255, 255, 255, 0.2);
+    margin-top: 10px;
+  }
+
+  .navbar, .sidebar-logo-container {
+    background-color: $base-navbar-background;
+  }
+
+  // sidebar.scss
+  .el-menu-item.is-active {
+    color: $base-menu-color-active !important;
+    background-color: $base-sub-menu-active !important;
+    &:hover {
+      background-color: $base-sub-menu-hover !important;
+    }
+  }
+
+  .el-menu .el-menu--inline .nest-menu .app-link .el-menu-item {
+    padding-left: 40px !important;
+  }
+
+  .el-menu .el-menu--inline .nest-menu .el-submenu .el-submenu__title {
+    padding-left: 30px !important;
+  }
+
+  .el-menu .el-menu--inline .nest-menu li ul .nest-menu .app-link .el-menu-item {
+    padding-left: 50px !important;
+  }
+
+  & .theme-dark .nest-menu .el-submenu > .el-submenu__title,
+  & .theme-dark .el-submenu .el-menu-item {
+
+    background-color: $base-sub-menu-background !important;
+
+    &:hover {
+      background-color: $base-menu-color-active !important;
+    }
+  }
+
+  .main-container {
+    height: 100%;
+    // 与侧栏同一时长/缓动，两边同步移动才不会出现内容区先到位、侧栏后追上
+    transition: margin-left .28s cubic-bezier(.4, 0, .2, 1);
+    margin-left: $base-sidebar-width;
+    position: relative;
+  }
+
+  .sidebarHide {
+    margin-left: 0!important;
+  }
+
+  .sidebar-container {
+    // 0.12s 只有 7 帧、每帧要跳 20px，观感是"啪"一下；拉到 0.28s 后每帧约 9px，
+    // 配标准缓动曲线起步快、收尾慢，既跟手又不显得拖
+    -webkit-transition: width .28s cubic-bezier(.4, 0, .2, 1);
+    transition: width .28s cubic-bezier(.4, 0, .2, 1);
+    // 提升为独立合成层，动画期间只重绘侧栏这一条，不牵动整页
+    will-change: width;
+    backface-visibility: hidden;
+    // 声明侧栏的布局/绘制与外部互不影响（侧栏本身 fixed 定宽），
+    // 宽度动画期间的内部重排不会外溢到内容区；二级菜单弹层挂在 body 下，不受影响
+    contain: layout paint;
+    // 顶部不画线：透明 border 会把容器背后的浅色透出来，在品牌区下方多出一条亮蓝色细线
+    border-top: 0;
+    width: $base-sidebar-width !important;
+    background-color: $base-menu-background;
+    height: 100%;
+    position: fixed;
+    font-size: 0px;
+    top: 50px;
+    bottom: 0;
+    left: 0;
+    z-index: 1001;
+    overflow: hidden;
+
+    // reset element-ui css
+    .horizontal-collapse-transition {
+      transition: 0s width ease-in-out, 0s padding-left ease-in-out, 0s padding-right ease-in-out;
+    }
+
+    .scrollbar-wrapper {
+      overflow-x: hidden !important;
+    }
+
+    .el-scrollbar__bar.is-vertical {
+      right: 0px;
+    }
+
+    .el-scrollbar {
+      height: 100%;
+    }
+
+    &.has-logo {
+      .el-scrollbar {
+        height: calc(100% - 100px);
+      }
+    }
+
+    .is-horizontal {
+      display: none;
+    }
+
+    .app-link {
+      display: inline-block;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .svg-icon {
+      margin-right: 8px !important;
+    }
+
+    // 服务/能力这类立体图形笔画偏细，同字号下看着比别的小一圈，单独放大到 18px
+    .svg-icon.menu-icon-service {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+
+    .el-menu {
+      border: none;
+      height: 100%;
+      width: 100% !important;
+
+      i {
+        right: 10px;
+      }
+    }
+
+    // 一级菜单右侧展开箭头：宽度动画期间先藏起来，侧栏展开到位后再淡入，
+    // 避免箭头贴着右边界一路滑过去
+    .el-submenu__icon-arrow {
+      transition: opacity .16s ease;
+    }
+
+    &.sidebar-expanding {
+      .el-submenu__icon-arrow {
+        opacity: 0;
+        transition: opacity .08s ease;
+      }
+    }
+
+    // 菜单名称允许换行：宽了就折到第二行，行高随内容自适应，不再省略
+    .el-menu-item, .el-submenu__title {
+      overflow: hidden !important;
+      text-overflow: clip !important;
+      white-space: normal !important;
+      height: auto;
+      min-height: 46px;
+      line-height: 20px !important;
+      padding-top: 8px !important;
+      padding-left: 15px !important;
+      padding-bottom: 8px !important;
+      font-size: 14px;
+      font-weight: 400;
+      transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out !important;
+      display: flex !important;
+      align-items: center !important;
+      i {
+        color: $base-menu-color;
+        font-size: 15px;
+        text-shadow: 1px 0 0 currentColor;
+        margin-right: 0px !important;
+        flex-shrink: 0;
+      }
+      // 文本宽度固定后，展开动画期间图标+文本的总宽会超出菜单项（靠 overflow 裁切），
+      // 这里必须禁止图标被 flex 压缩，否则图标会被压成 0 宽而"消失"
+      > .svg-icon,
+      > i,
+      > img {
+        flex: 0 0 auto;
+      }
+      span {
+        flex: 0 0 auto;
+        min-width: 0;
+        white-space: normal;
+        word-break: break-word;
+        overflow-wrap: anywhere;
+        line-height: 19px;
+      }
+    }
+
+    // 折行宽度与侧栏宽度解耦：按展开态（$base-sidebar-width）一次性算好文本可用宽度并写死，
+    // 展开动画期间文字布局恒定，开始第一帧就是最终行数与行高（不会逐字重排、行高跳动），
+    // 也不会出现"动画结束后才发现要换行"的二次跳动；超出菜单项的部分由 overflow 裁掉，
+    // 随侧栏变宽自然露出，视觉上文字是从右边界往左"展开"。
+    //  一级：200 - 左右 margin 16 - padding(15+20) - 图标 23 = 126
+    //  二级：左侧再多缩进 24 = 102
+    //  三级：再多缩进 20 = 82
+    .el-menu:not(.el-menu--collapse) {
+      .el-menu-item > span,
+      .el-submenu__title > span {
+        width: 126px;
+      }
+      .el-menu--inline .el-menu-item > span,
+      .el-menu--inline .el-submenu__title > span {
+        width: 102px;
+      }
+      .el-menu--inline .el-menu--inline .el-menu-item > span,
+      .el-menu--inline .el-menu--inline .el-submenu__title > span {
+        width: 82px;
+      }
+    }
+
+    // 父级右侧有展开箭头（绝对定位），给文字留出让位，省略号不会被箭头压住
+    .el-submenu__title > span {
+      padding-right: 18px;
+      box-sizing: border-box;
+    }
+
+    // menu hover
+    .submenu-title-noDropdown,
+    .el-submenu__title {
+      font-size: 15px;
+      font-weight: 500;
+      margin: 8px 8px 0 8px !important;
+      border-radius: 4px;
+      display: flex !important;
+      align-items: center !important;
+
+      &:hover {
+        background-color: $base-sub-menu-hover !important;
+      }
+    }
+
+    & .theme-dark .is-active > .el-submenu__title {
+      color: $base-menu-color-active !important;
+      background-color: $base-sub-menu-active !important;
+      color: $base-menu-color !important;
+      i {
+        color: $base-menu-color-active !important;
+      }
+      .svg-icon {
+        color: $base-menu-color-active !important;
+      }
+    }
+
+    & .nest-menu .el-submenu>.el-submenu__title,
+    & .el-submenu .el-menu-item {
+      // 高度由内容决定但保底 46px；名称单行省略，不再靠折行撑高
+      height: auto;
+      min-height: 46px;
+      line-height: 20px;
+      padding-top: 4px;
+      padding-bottom: 4px;
+      // 宽度跟着侧栏走（不再写死 160px），侧栏加宽/改字号时不会挤到换行
+      max-width: none;
+      min-width: 0 !important;
+      width: auto;
+      margin: 8px 8px 0 30px !important;
+      border-radius: 4px;
+      display: flex !important;
+      align-items: center !important;
+      transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out !important;
+      &:hover {
+        background-color: $base-sub-menu-hover !important;
+      }
+    }
+
+    & .theme-dark .nest-menu .el-submenu>.el-submenu__title,
+    & .theme-dark .el-submenu .el-menu-item {
+      background-color: $base-sub-menu-background !important;
+      &.is-active {
+        // 不用 400→500 切字重，否则字宽变化会让文字左右抖一下；
+        // 用描边做等效加粗，描边不参与排版，文字位置恒定
+        -webkit-text-stroke: 0.35px currentColor;
+        background-color: $base-sub-menu-active !important;
+      }
+      &:not(.is-active):hover {
+        background-color: $base-sub-menu-hover !important;
+      }
+    }
+  }
+
+  .hideSidebar {
+    .sidebar-container {
+      width: 54px !important;
+    }
+
+    .main-container {
+      margin-left: 54px;
+    }
+
+    .el-menu:not(.el-menu--horizontal) {
+      .submenu-title-noDropdown {
+        padding: 0 !important;
+        position: relative;
+
+        .el-tooltip {
+          padding: 0 !important;
+          top: 15px !important;
+
+          .svg-icon {
+            margin-left: 12px;
+            width: 16px !important;
+            height: 16px !important;
+            min-width: 16px !important;
+            min-height: 16px !important;
+          }
+        }
+      }
+    }
+
+    .el-submenu {
+      overflow: hidden;
+
+      &>.el-submenu__title {
+        padding: 0 !important;
+
+        .svg-icon {
+          margin-left: 12px;
+          width: 16px !important;
+          height: 16px !important;
+          min-width: 16px !important;
+          min-height: 16px !important;
+        }
+
+      }
+    }
+
+    .el-menu--collapse {
+      .el-submenu {
+        &>.el-submenu__title {
+          &>span {
+            height: 0;
+            width: 0;
+            overflow: hidden;
+            visibility: hidden;
+            display: inline-block;
+          }
+        }
+      }
+    }
+  }
+
+  .el-menu--collapse .el-menu .el-submenu {
+    min-width: $base-sidebar-width !important;
+  }
+
+  // mobile responsive
+  .mobile {
+    .main-container {
+      margin-left: 0px;
+    }
+
+    .sidebar-container {
+      transition: transform .28s;
+      width: $base-sidebar-width !important;
+    }
+
+    &.hideSidebar {
+      .sidebar-container {
+        pointer-events: none;
+        transition-duration: 0.3s;
+        transform: translate3d(-$base-sidebar-width, 0, 0);
+      }
+    }
+  }
+
+  .withoutAnimation {
+
+    .main-container,
+    .sidebar-container {
+      transition: none;
+    }
+  }
+}
+
+// when menu collapsed
+.el-menu--vertical {
+  // 收缩态 hover 弹层：Element 默认淡入 300ms，配合 300ms 的 hover 防抖显得慢半拍，
+  // 这里把淡入压到 90ms（防抖已在 Sidebar 里直接接管为立即打开）
+  transition-duration: 0.09s !important;
+  transition-delay: 0s !important;
+  &>.el-menu {
+    .svg-icon {
+      margin-right: 16px;
+    }
+  }
+
+  .nest-menu .el-submenu>.el-submenu__title,
+  .el-menu-item {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    height: 48px;
+    line-height: 48px !important;
+    padding-top: 0px !important;
+    padding-bottom: 0px !important;
+    font-size: 14px;
+    font-weight: 400;
+    transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out !important;
+    display: flex !important;
+    align-items: center !important;
+    background-color: $base-sub-menu-background !important;
+    color: $base-menu-color !important;
+    margin: 8px 8px 0 8px !important;
+    border-radius: 4px;
+    i {
+      color: $base-menu-color;
+      font-size: 15px;
+      text-shadow: 1px 0 0 currentColor;
+      margin-right: 0px !important;
+      flex-shrink: 0;
+    }
+    span {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      word-break: keep-all;
+    }
+    &:hover {
+      background-color: $base-sub-menu-hover !important;
+    }
+    &.is-active {
+      background-color: $base-sub-menu-active !important;
+      color: $base-menu-color-active !important;
+      // 同上：描边代替切字重，避免选中瞬间文字变宽抖动
+      -webkit-text-stroke: 0.35px currentColor;
+    }
+  }
+
+  .theme-dark & {
+    .nest-menu .el-submenu>.el-submenu__title,
+    .el-menu-item {
+      background-color: $base-sub-menu-background !important;
+      color: $base-menu-color !important;
+      &:hover {
+        background-color: $base-sub-menu-hover !important;
+      }
+      &.is-active {
+        background-color: $base-sub-menu-active !important;
+        color: $base-menu-color-active !important;
+      }
+    }
+  }
+
+  // the scroll bar appears when the subMenu is too long
+  >.el-menu--popup {
+    max-height: 100vh;
+    overflow-y: auto;
+    // 弹层宽度跟内容走，但不无限拉长；长名字在条目里省略，不折行
+    min-width: 190px;
+    max-width: min(320px, calc(100vw - 72px));
+
+    &::-webkit-scrollbar-track-piece {
+      background: #d3dce6;
+    }
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #99a9bf;
+      border-radius: 20px;
+    }
+  }
+}
+
+// 折叠态的子菜单弹窗：popper 挂在 body 下，拿不到 #app 内那套深色渐变，
+// 而渐变主题把 --base-sub-menu-background 设成 transparent、文字设成白色，
+// 结果就是 Element 默认的白底 + 白字——看起来整块"透明"。这里改成毛玻璃浮层。
+html[theme$='-gradient'] {
+  .el-menu--vertical>.el-menu--popup {
+    padding: 6px 0 !important;
+    background: rgba(255, 255, 255, 0.72) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    border-radius: 10px;
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
+  }
+
+  .el-menu--vertical .nest-menu .el-submenu>.el-submenu__title,
+  .el-menu--vertical .el-menu-item {
+    // 磨砂底是浅色的，文字要换回深色，否则还是白字看不见
+    margin: 2px 6px !important;
+    background-color: transparent !important;
+    color: #1f2937 !important;
+
+    i {
+      color: #606266;
+    }
+
+    &:hover {
+      background-color: rgba(15, 23, 42, 0.05) !important;
+    }
+
+    &.is-active {
+      background-color: var(--color-primary-light-9) !important;
+      color: var(--color-primary-dark-2) !important;
+
+      i {
+        color: var(--color-primary);
+      }
+    }
+  }
+}
+
+.tags-view-container {
+  .tags-view-wrapper {
+    .tags-view-item {
+      color: $base-menu-color !important;
+
+      &:hover {
+        background-color: $base-sub-menu-hover !important;
+        color: $base-menu-border-left !important;
+      }
+
+      &.active {
+        background-color: $base-sub-menu-hover !important;
+        color: $base-menu-border-left !important;
+
+        &::before {
+          background: $base-menu-border-left !important;
+        }
+      }
+    }
+  }
+}
+

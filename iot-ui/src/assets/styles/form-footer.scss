@@ -1,0 +1,92 @@
+/**
+ * Global fixed bottom action bar for form pages.
+ * Usage: <form-footer>...</form-footer>
+ * (component portals the bar to document.body so router fade-transform
+ *  `transform` does not reparent fixed positioning and cause width jitter)
+ *
+ * Aligns with main content area (app-wrapper 10px padding + sidebar).
+ * z-index is kept below Element UI poppers (~2000).
+ */
+.form-footer-anchor {
+  flex-shrink: 0;
+  width: 100%;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.form-footer {
+  position: fixed;
+  left: 210px; /* sidebar 200px + app-wrapper padding 10px */
+  right: 10px;
+  bottom: 10px;
+  z-index: 80;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  height: 70px;
+  box-sizing: border-box;
+  opacity: 0;
+  transition: left .28s, opacity .28s ease;
+  background: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  box-shadow:
+    0 8px 32px rgba(31, 35, 41, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+
+  .el-button {
+    padding: 0 40px;
+    margin: 16px 0;
+  }
+
+  &.is-ready {
+    opacity: 1;
+  }
+
+  &.is-leaving {
+    opacity: 0;
+  }
+}
+
+/* Classes are set on the bar itself (ported to body, outside .app-wrapper). */
+.form-footer.is-collapsed {
+  left: 64px; /* collapsed sidebar 54px + padding 10px */
+}
+
+/* Sidebar instant toggle: skip left tween, keep fade */
+.form-footer.is-no-animation {
+  transition: opacity .28s ease;
+}
+
+.form-footer.is-mobile,
+.form-footer.is-hidden-sidebar {
+  left: 10px;
+  right: 10px;
+}
+
+.form-footer.is-mobile-sidebar-open {
+  display: none;
+}
+
+@media screen and (max-width: 768px) {
+  .form-footer {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+  }
+}
+
+/*
+ * Page shell hosting a form-footer anchor should fill the viewport above the bar.
+ */
+:has(> .form-footer-anchor) {
+  min-height: calc(100vh - 120px) !important;
+  box-sizing: border-box;
+}
+
+.app-main :has(> .form-footer-anchor) {
+  padding-bottom: 80px !important;
+  box-sizing: border-box;
+}

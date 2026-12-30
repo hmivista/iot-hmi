@@ -1,0 +1,68 @@
+// Unified search section layout (form + action buttons)
+// Pattern: form on the left, action buttons right-aligned on the same row
+// when the viewport is wide; actions wrap to their own right-aligned row when narrow.
+
+.search-section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  .search-form {
+    flex: 1 1 auto;
+    min-width: 0;
+    // Make the form a flex container so its height equals exactly one row of
+    // controls (no trailing inline line-height / item bottom-margin). This lets
+    // the container's `align-items: center` place the action buttons on the same
+    // horizontal level as the query/reset buttons.
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 12px;
+
+    .el-form-item {
+      margin-bottom: 0;
+    }
+
+    // Element UI gives `.el-form-item__content` a 32px line-height (size=small)
+    // while mini buttons are ~28px and baseline-aligned, so the query button sits
+    // a hair low inside its form-item. Tighten the line-height so the form-item
+    // hugs the button, making `align-items: center` line the actions up exactly.
+    .el-form-item__content {
+      line-height: 1;
+    }
+  }
+
+  .search-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-left: auto;
+    justify-content: flex-end;
+
+    // Every direct child should rely solely on the flex `gap` for spacing so the
+    // interval between all right-side controls (buttons, button-groups, toolbar)
+    // stays uniform. Neutralize any component-injected margins.
+    > * {
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
+
+    // The RightToolbar (`.top-right-btn`) ships an inline `margin-right` and an
+    // `el-row` with a negative gutter that would break uniform spacing; reset them
+    // so the toolbar flows with the same 8px gap as the other buttons.
+    .top-right-btn {
+      margin: 0 !important;
+
+      .el-row {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+    }
+  }
+}

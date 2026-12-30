@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.iot.tenant.mapper.TenantMapper">
+
+    <select id="selectTenantByDeptNo" parameterType="String" resultMap="com.iot.system.mapper.SysDeptMapper.SysDeptResult">
+        select dept_id, parent_id, ancestors, dept_name, order_num, leader, phone, email, status, del_flag,
+               tenant_flag, dept_no, region_code, region_name, address, contact_phone, db_name, db_num,
+               db_status, init_error, member_count, expire_time, create_by, create_time, update_by, update_time
+        from sys_dept
+        where dept_no = #{deptNo} and tenant_flag = '1' and del_flag = '0'
+        limit 1
+    </select>
+
+    <select id="selectTenantById" parameterType="Long" resultMap="com.iot.system.mapper.SysDeptMapper.SysDeptResult">
+        select dept_id, parent_id, ancestors, dept_name, order_num, leader, phone, email, status, del_flag,
+               tenant_flag, dept_no, region_code, region_name, address, contact_phone, db_name, db_num,
+               db_status, init_error, member_count, expire_time, create_by, create_time, update_by, update_time
+        from sys_dept
+        where dept_id = #{deptId} and tenant_flag = '1' and del_flag = '0'
+        limit 1
+    </select>
+
+    <update id="nextTenantSequence">
+        update sys_tenant_sequence
+        set next_value = LAST_INSERT_ID(next_value + 1)
+        where sequence_name = 'TENANT'
+    </update>
+
+    <select id="selectLastTenantSequence" resultType="Long">
+        select LAST_INSERT_ID()
+    </select>
+
+    <update id="updateTenantStatus">
+        update sys_dept
+        set db_status = #{dbStatus},
+            init_error = #{initError},
+            update_time = sysdate()
+        where dept_id = #{deptId} and tenant_flag = '1' and del_flag = '0'
+    </update>
+
+    <select id="selectTenantList" parameterType="SysDept" resultMap="com.iot.system.mapper.SysDeptMapper.SysDeptResult">
+        select dept_id, parent_id, ancestors, dept_name, order_num, leader, phone, email, status, del_flag,
+               tenant_flag, dept_no, region_code, region_name, address, contact_phone, db_name, db_num,
+               db_status, init_error, member_count, expire_time, create_by, create_time, update_by, update_time
+        from sys_dept
+        <where>
+            tenant_flag = '1' and del_flag = '0'
+            <if test="deptName != null and deptName != ''">
+                and dept_name like concat('%', #{deptName}, '%')
+            </if>
+            <if test="deptNo != null and deptNo != ''">
+                and dept_no = #{deptNo}
+            </if>
+            <if test="regionCode != null and regionCode != ''">
+                and region_code = #{regionCode}
+            </if>
+            <if test="dbStatus != null and dbStatus != ''">
+                and db_status = #{dbStatus}
+            </if>
+        </where>
+        order by dept_id desc
+    </select>
+
+    <select id="selectRegionWithCount" resultType="map">
+        select r.region_code as regionCode, r.region_name as regionName,
+               count(d.dept_id) as deptCount
+        from sys_region r
+        left join sys_dept d on d.region_code = r.region_code
+            and d.del_flag = '0' and d.tenant_flag = '1'
+        where r.region_level = 1 and r.status = '0'
+        group by r.region_code, r.region_name, r.order_num
+        order by r.order_num
+    </select>
+
+    <update id="increaseMemberCount">
+        update sys_dept
+        set member_count = ifnull(member_count, 1) + 1
+        where dept_id = #{deptId} and tenant_flag = '1' and del_flag = '0'
+    </update>
+
+    <update id="decreaseMemberCount">
+        update sys_dept
+        set member_count = greatest(ifnull(member_count, 1) - 1, 1)
+        where dept_id = #{deptId} and tenant_flag = '1' and del_flag = '0'
+    </update>
+
+    <!-- 注册失败补偿：这里必须是物理删除，逻辑删除仍会占用 user_name/phone/dept_no 唯一索引 -->
+    <delete id="deletePendingOwnerPhysically">
+        delete from sys_user
+        where dept_id = #{deptId} and user_id = #{userId} and is_owner = '1'
+    </delete>
+
+    <delete id="deletePendingDeptPhysically">
+        delete from sys_dept
+        where dept_id = #{deptId} and tenant_flag = '1'
+    </delete>
+</mapper>

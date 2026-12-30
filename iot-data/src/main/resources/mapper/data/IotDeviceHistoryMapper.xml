@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.iot.data.mapper.IotDeviceHistoryMapper">
+
+    <select id="existsTable" resultType="int">
+        select count(1) from information_schema.tables
+        where table_schema = database() and table_name = #{table}
+    </select>
+
+    <update id="createTable">
+        create table if not exists `${table}` (
+            `id`              bigint       not null auto_increment comment 'PK',
+            `device_id`       bigint       not null comment 'device id',
+            `data_identifier` varchar(100) not null comment 'variable identifier',
+            `var_name`        varchar(100) default null comment 'variable name snapshot',
+            `value_double`    double       default null comment 'numeric value',
+            `value_text`      varchar(500) default null comment 'text value',
+            `quality`         char(1)      default '0' comment 'data quality',
+            `ts`              datetime(3)  not null comment 'sample time',
+            primary key (`id`, `ts`),
+            key `idx_identifier_ts` (`data_identifier`, `ts`),
+            key `idx_ts` (`ts`)
+        ) engine=innodb default charset=utf8mb4 comment='device variable history'
+        partition by range (to_days(`ts`)) (
+            partition `${partName}` values less than (to_days(#{boundaryDate})),
+            partition pmax values less than maxvalue
+        )
+    </update>
+
+    <select id="partitionExists" resultType="int">
+        select count(1) from information_schema.partitions
+        where table_schema = database() and table_name = #{table} and partition_name = #{partName}
+    </select>
+
+    <update id="addPartition">
+        alter table `${table}` reorganize partition pmax into (
+            partition `${partName}` values less than (to_days(#{boundaryDate})),
+            partition pmax values less than maxvalue
+        )
+    </update>
+
+    <insert id="insertBatch">
+        insert into `${table}`
+            (device_id, data_identifier, var_name, value_double, value_text, quality, ts)
+        values
+        <foreach collection="list" item="v" separator=",">
+            (#{deviceId}, #{v.dataIdentifier}, #{v.varName}, #{v.valueDouble}, #{v.valueText}, #{v.quality}, #{v.ts})
+        </foreach>
+    </insert>
+
+    <select id="selectLatestTimestamp" resultType="java.util.Date">
+        select max(ts) from `${table}` where data_identifier = #{dataIdentifier}
+    </select>
+
+    <select id="selectHistory" resultType="com.iot.data.service.HistorySample">
+        select data_identifier as dataIdentifier,
+               var_name        as varName,
+               value_double    as valueDouble,
+               value_text      as valueText,
+               quality         as quality,
+               ts              as ts
+        from `${table}`
+        <where>
+            ts between #{begin} and #{end}
+            <if test="identifiers != null and identifiers.size() > 0">
+                and data_identifier in
+                <foreach collection="identifiers" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+        order by ts asc
+        <if test="limit != null and limit > 0">
+            limit #{limit}
+        </if>
+    </select>
+
+    <select id="selectHistoryAggregated" resultType="com.iot.data.service.HistorySample">
+        select data_identifier as dataIdentifier,
+               min(var_name)   as varName,
+               avg(value_double)        as valueDouble,
+               null            as valueText,
+               '0'             as quality,
+               min(ts)         as ts
+        from `${table}`
+        <where>
+            ts between #{begin} and #{end}
+            and value_double is not null
+            <if test="identifiers != null and identifiers.size() > 0">
+                and data_identifier in
+                <foreach collection="identifiers" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+        group by data_identifier, floor(unix_timestamp(ts) / #{intervalSeconds})
+        order by min(ts) asc
+    </select>
+
+    <select id="selectHistoryTables" resultType="java.lang.String">
+        select table_name from information_schema.tables
+        where table_schema = database() and table_name like #{prefix}
+    </select>
+
+    <select id="selectPartitionNames" resultType="java.lang.String">
+        select partition_name from information_schema.partitions
+        where table_schema = database() and table_name = #{table} and partition_name is not null
+    </select>
+
+    <update id="dropPartition">
+        alter table `${table}` drop partition `${partName}`
+    </update>
+</mapper>

@@ -1,0 +1,32 @@
+#!/bin/sh
+#
+# 提交前守卫：阻止商业模块与敏感文件进入公开仓库。
+# 启用方式（本仓库已配置）：git config core.hooksPath .githooks
+#
+# 被拦下来的情况说明有人绕过了 export-open-source.sh 直接改工作区，
+# 正确做法是回私有仓库改，再跑导出脚本。
+
+set -e
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+# 1. 商业模块目录
+bad_paths=$(printf '%s\n' "$staged" | grep -Ei '^(iot-scada/|iot-screen/|view-ui/|iot-ui/public/editor/|iot-ui/public/editor-manual\.html|iot-ui/src/views/scada/|iot-ui/src/api/scada/)' || true)
+
+# 2. 生产配置与私钥
+bad_files=$(printf '%s\n' "$staged" | grep -Ei '(application-prod\.ya?ml$|\.pem$|\.p12$|\.jks$|^\.env$)' || true)
+
+if [ -n "$bad_paths" ] || [ -n "$bad_files" ]; then
+  echo "" >&2
+  echo "✗ 提交被阻止：检测到不允许进入开源仓库的内容" >&2
+  echo "" >&2
+  [ -n "$bad_paths" ] && { echo "商业模块：" >&2; echo "$bad_paths" | sed 's/^/    /' >&2; }
+  [ -n "$bad_files" ] && { echo "敏感文件：" >&2; echo "$bad_files" | sed 's/^/    /' >&2; }
+  echo "" >&2
+  echo "组态（SCADA）与可视化大屏是商业模块，只在私有仓库维护。" >&2
+  echo "如需同步公开版，请回到私有仓库执行 export-open-source.sh。" >&2
+  echo "" >&2
+  exit 1
+fi
+
+exit 0

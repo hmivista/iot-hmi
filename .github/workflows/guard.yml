@@ -1,0 +1,35 @@
+name: guard
+
+# 开源仓库守卫：确认商业模块（组态 / 大屏）从未进入代码树
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  forbidden-paths:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 检查是否混入商业模块
+        run: |
+          set -e
+          hits=$(git ls-files | grep -Ei '^(iot-scada/|iot-screen/|view-ui/|iot-ui/public/editor/|iot-ui/public/editor-manual\.html|iot-ui/src/views/scada/|iot-ui/src/api/scada/)' || true)
+          if [ -n "$hits" ]; then
+            echo "::error::检测到商业模块文件，开源仓库不允许包含："
+            echo "$hits"
+            exit 1
+          fi
+          echo "✓ 未发现商业模块文件"
+
+      - name: 检查是否提交了生产配置或私钥
+        run: |
+          set -e
+          hits=$(git ls-files | grep -Ei '(application-prod\.ya?ml$|\.pem$|\.p12$|\.jks$)' || true)
+          if [ -n "$hits" ]; then
+            echo "::error::检测到疑似凭据文件："
+            echo "$hits"
+            exit 1
+          fi
+          echo "✓ 未发现凭据文件"

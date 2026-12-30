@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <artifactId>iot-service</artifactId>
+        <groupId>com.iot</groupId>
+        <version>3.9.1</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>iot-tenant</artifactId>
+
+    <description>
+        多租户实现模块：租户数据源注册中心、deptNo 路由解析、建库与结构同步、
+        组织生命周期服务与 Mapper。租户相关实现逻辑全部集中在此模块；
+        唯一的例外是 TenantContext / TenantProperties（纯契约，放在 iot-common）。
+    </description>
+
+    <dependencies>
+
+        <!-- 租户上下文与 tenant.* 配置项（TenantContext / TenantProperties）在 common -->
+        <dependency>
+            <groupId>com.iot</groupId>
+            <artifactId>iot-common</artifactId>
+        </dependency>
+
+        <!-- 复用系统模块的 Mapper 与 Service（部门、用户、角色、参数、地区） -->
+        <dependency>
+            <groupId>com.iot</groupId>
+            <artifactId>iot-system</artifactId>
+        </dependency>
+
+        <!-- 租户连接池直接用 Druid，与主库保持一致 -->
+        <dependency>
+            <groupId>com.alibaba</groupId>
+            <artifactId>druid-spring-boot-starter</artifactId>
+        </dependency>
+
+    </dependencies>
+
+</project>

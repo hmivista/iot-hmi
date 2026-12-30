@@ -1,0 +1,75 @@
+######################################################################
+# Build Tools
+
+.gradle
+/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+######################################################################
+# IDE
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### JRebel ###
+rebel.xml
+
+### NetBeans ###
+nbproject/private/
+build/*
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+######################################################################
+# Others
+*.log
+*.xml.versionsBackup
+*.swp
+
+!*/build/*.java
+!*/build/*.html
+!*/build/*.xml
+
+######################################################################
+# 商业模块（组态 / 可视化大屏）永不进入公开仓库
+iot-scada/
+iot-screen/
+view-ui/
+iot-ui/public/editor/
+iot-ui/public/editor-manual.html
+iot-ui/src/views/scada/
+iot-ui/src/api/scada/
+
+######################################################################
+# 前端与素材
+iot-ui/node_modules/
+iot-ui/node_modules
+node_modules/
+iot-ui/dist/
+iot-files/uploadPath/*
+!iot-files/uploadPath/.gitkeep
+
+######################################################################
+# 生产配置与本地环境
+iot-admin/src/main/resources/application-prod.yml
+.idea/
+.vscode/
+.cursor/
+logs/
+.DS_Store

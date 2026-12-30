@@ -1,0 +1,80 @@
+/**
+ * Frosted glass for Element UI dropdown / picker shells.
+ * Stronger blur + lower opacity for a clearer glass look.
+ * Light glass only — no dark-theme variants.
+ */
+.el-select-dropdown,
+.el-dropdown-menu,
+.el-cascader__dropdown,
+.el-autocomplete-suggestion,
+.el-picker-panel,
+.el-time-panel,
+.el-color-dropdown,
+.el-color-picker__panel,
+.grouped-var-select__dropdown {
+  background: rgba(255, 255, 255, 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  border-radius: 8px !important;
+  box-shadow:
+    0 16px 40px rgba(31, 35, 48, 0.14),
+    0 4px 12px rgba(31, 35, 48, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(40px) saturate(200%);
+  -webkit-backdrop-filter: blur(40px) saturate(200%);
+}
+
+/* Popper arrow matches glass surface */
+.el-select-dropdown.el-popper[x-placement^='bottom'] .popper__arrow,
+.el-select-dropdown.el-popper[x-placement^='bottom'] .popper__arrow::after,
+.el-dropdown-menu.el-popper[x-placement^='bottom'] .popper__arrow,
+.el-dropdown-menu.el-popper[x-placement^='bottom'] .popper__arrow::after,
+.el-cascader__dropdown.el-popper[x-placement^='bottom'] .popper__arrow,
+.el-cascader__dropdown.el-popper[x-placement^='bottom'] .popper__arrow::after,
+.el-autocomplete-suggestion.el-popper[x-placement^='bottom'] .popper__arrow,
+.el-autocomplete-suggestion.el-popper[x-placement^='bottom'] .popper__arrow::after {
+  border-bottom-color: rgba(255, 255, 255, 0.78) !important;
+}
+
+.el-select-dropdown.el-popper[x-placement^='top'] .popper__arrow,
+.el-select-dropdown.el-popper[x-placement^='top'] .popper__arrow::after,
+.el-dropdown-menu.el-popper[x-placement^='top'] .popper__arrow,
+.el-dropdown-menu.el-popper[x-placement^='top'] .popper__arrow::after,
+.el-cascader__dropdown.el-popper[x-placement^='top'] .popper__arrow,
+.el-cascader__dropdown.el-popper[x-placement^='top'] .popper__arrow::after,
+.el-autocomplete-suggestion.el-popper[x-placement^='top'] .popper__arrow,
+.el-autocomplete-suggestion.el-popper[x-placement^='top'] .popper__arrow::after {
+  border-top-color: rgba(255, 255, 255, 0.78) !important;
+}
+
+/* Side / footer areas stay slightly more solid for readability */
+.el-picker-panel__sidebar {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border-right: 1px solid rgba(226, 230, 237, 0.75) !important;
+}
+
+.el-picker-panel__footer {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border-top: 1px solid rgba(226, 230, 237, 0.75) !important;
+}
+
+.grouped-var-select__groups {
+  background: rgba(250, 250, 250, 0.78) !important;
+}
+
+.grouped-var-select__footer {
+  background: rgba(255, 255, 255, 0.78) !important;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .el-select-dropdown,
+  .el-dropdown-menu,
+  .el-cascader__dropdown,
+  .el-autocomplete-suggestion,
+  .el-picker-panel,
+  .el-time-panel,
+  .el-color-dropdown,
+  .el-color-picker__panel,
+  .grouped-var-select__dropdown {
+    background: #fff !important;
+  }
+}

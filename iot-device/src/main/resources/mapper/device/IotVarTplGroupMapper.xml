@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.iot.device.mapper.IotVarTplGroupMapper">
+
+    <resultMap type="IotVarTplGroup" id="IotVarTplGroupResult">
+        <id property="varGroupId" column="var_group_id" />
+        <result property="varTplId" column="var_tpl_id" />
+        <result property="groupName" column="group_name" />
+        <result property="sort" column="sort" />
+        <result property="delFlag" column="del_flag" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+        <result property="varItemCount" column="var_item_count" />
+    </resultMap>
+
+    <sql id="selectIotVarTplGroupVo">
+        select g.var_group_id, g.var_tpl_id, g.group_name, g.sort, g.del_flag,
+               g.create_by, g.create_time, g.update_by, g.update_time, g.remark,
+               (select count(1) from iot_var_tpl_item i
+                 where i.var_group_id = g.var_group_id and i.del_flag = '0') as var_item_count
+        from iot_var_tpl_group g
+    </sql>
+
+    <select id="selectIotVarTplGroupList" parameterType="IotVarTplGroup" resultMap="IotVarTplGroupResult">
+        <include refid="selectIotVarTplGroupVo"/>
+        <where>
+            g.del_flag = '0'
+            <if test="varTplId != null"> and g.var_tpl_id = #{varTplId}</if>
+            <if test="groupName != null and groupName != ''"> and g.group_name like concat('%', #{groupName}, '%')</if>
+        </where>
+        order by g.sort asc, g.create_time asc
+    </select>
+
+    <select id="selectIotVarTplGroupByVarGroupId" parameterType="Long" resultMap="IotVarTplGroupResult">
+        <include refid="selectIotVarTplGroupVo"/>
+        where g.var_group_id = #{varGroupId} and g.del_flag = '0'
+    </select>
+
+    <select id="countByVarTplId" parameterType="Long" resultType="int">
+        select count(1) from iot_var_tpl_group where var_tpl_id = #{varTplId} and del_flag = '0'
+    </select>
+
+    <insert id="insertIotVarTplGroup" parameterType="IotVarTplGroup" useGeneratedKeys="true" keyProperty="varGroupId">
+        insert into iot_var_tpl_group
+        (var_tpl_id, group_name, sort, del_flag, create_by, create_time, remark)
+        values
+        (#{varTplId}, #{groupName}, #{sort}, #{delFlag}, #{createBy}, #{createTime}, #{remark})
+    </insert>
+
+    <update id="updateIotVarTplGroup" parameterType="IotVarTplGroup">
+        update iot_var_tpl_group
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="groupName != null">group_name = #{groupName},</if>
+            <if test="sort != null">sort = #{sort},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where var_group_id = #{varGroupId}
+    </update>
+
+    <update id="deleteIotVarTplGroupByVarGroupId" parameterType="Long">
+        update iot_var_tpl_group set del_flag = '2' where var_group_id = #{varGroupId}
+    </update>
+
+    <update id="deleteIotVarTplGroupByVarGroupIds" parameterType="Long">
+        update iot_var_tpl_group set del_flag = '2' where var_group_id in
+        <foreach item="varGroupId" collection="array" open="(" separator="," close=")">
+            #{varGroupId}
+        </foreach>
+    </update>
+
+    <update id="assignUngroupedItems">
+        update iot_var_tpl_item
+        set var_group_id = #{varGroupId}
+        where var_tpl_id = #{varTplId}
+          and del_flag = '0'
+          and (var_group_id is null or var_group_id = 0)
+    </update>
+
+    <update id="clearItemsGroup">
+        update iot_var_tpl_item set var_group_id = null where var_group_id = #{varGroupId} and del_flag = '0'
+    </update>
+
+    <update id="deleteItemsByVarGroupId">
+        update iot_var_tpl_item
+        set del_flag = '2'
+        where var_group_id = #{varGroupId}
+          and del_flag = '0'
+    </update>
+
+    <update id="moveItemsToGroup">
+        update iot_var_tpl_item
+        set var_group_id = #{toGroupId}
+        where var_group_id = #{fromGroupId} and del_flag = '0'
+    </update>
+</mapper>

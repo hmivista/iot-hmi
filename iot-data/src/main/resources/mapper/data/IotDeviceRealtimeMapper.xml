@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.iot.data.mapper.IotDeviceRealtimeMapper">
+
+    <resultMap type="IotDeviceRealtime" id="IotDeviceRealtimeResult">
+        <id property="realtimeId" column="realtime_id" />
+        <result property="deviceId" column="device_id" />
+        <result property="dataIdentifier" column="data_identifier" />
+        <result property="varName" column="var_name" />
+        <result property="currentValue" column="current_value" />
+        <result property="quality" column="quality" />
+        <result property="varUnit"       column="var_unit" />
+        <result property="updateTime" column="update_time" />
+        <result property="createTime" column="create_time" />
+    </resultMap>
+
+    <select id="selectByDeviceId" parameterType="Long" resultMap="IotDeviceRealtimeResult">
+        select r.realtime_id, r.device_id, r.data_identifier, r.var_name, r.current_value,
+               r.quality, r.update_time, r.create_time,
+               i.var_unit
+        from iot_device_realtime r
+        left join iot_device d on d.device_id = r.device_id and d.del_flag = '0'
+        left join iot_var_tpl_item i
+               on i.var_tpl_id = d.var_tpl_id
+              -- 两张表的 data_identifier 排序规则不同（utf8mb4_general_ci / utf8mb4_0900_ai_ci），
+              -- 必须显式 COLLATE，否则 MySQL 报 Illegal mix of collations
+              and i.data_identifier COLLATE utf8mb4_general_ci = r.data_identifier COLLATE utf8mb4_general_ci
+              and i.del_flag = '0'
+        where r.device_id = #{deviceId}
+        order by r.data_identifier asc
+    </select>
+
+    <select id="selectByDeviceAndIdentifiers" resultMap="IotDeviceRealtimeResult">
+        select r.realtime_id, r.device_id, r.data_identifier, r.var_name, r.current_value,
+               r.quality, r.update_time, r.create_time
+        from iot_device_realtime r
+        where r.device_id = #{deviceId}
+          and r.data_identifier in
+        <foreach collection="identifiers" item="identifier" open="(" separator="," close=")">
+            #{identifier}
+        </foreach>
+        order by r.data_identifier asc
+    </select>
+
+    <insert id="upsertBatch" parameterType="java.util.List">
+        insert into iot_device_realtime
+            (device_id, data_identifier, var_name, current_value, quality, update_time, create_time)
+        values
+        <foreach collection="list" item="v" separator=",">
+            (#{v.deviceId}, #{v.dataIdentifier}, #{v.varName}, #{v.currentValue}, #{v.quality}, #{v.updateTime}, #{v.createTime})
+        </foreach>
+        on duplicate key update
+            var_name = values(var_name),
+            current_value = values(current_value),
+            quality = values(quality),
+            update_time = values(update_time)
+    </insert>
+
+    <delete id="deleteByDeviceId" parameterType="Long">
+        delete from iot_device_realtime where device_id = #{deviceId}
+    </delete>
+</mapper>

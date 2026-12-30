@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.iot.alarm.mapper.AlarmEventMapper">
+
+    <resultMap type="AlarmEvent" id="AlarmEventResult">
+        <id property="id" column="id" />
+        <result property="ruleId" column="rule_id" />
+        <result property="ruleName" column="rule_name" />
+        <result property="deptId" column="dept_id" />
+        <result property="deviceId" column="device_id" />
+        <result property="deviceNo" column="device_no" />
+        <result property="deviceName" column="device_name" />
+        <result property="eventType" column="event_type" />
+        <result property="alarmLevel" column="alarm_level" />
+        <result property="content" column="content" />
+        <result property="alarmValue" column="alarm_value" />
+        <result property="eventTime" column="event_time" />
+        <result property="createTime" column="create_time" />
+    </resultMap>
+
+    <sql id="selectAlarmEventVo">
+        select e.id, e.rule_id, e.rule_name, e.dept_id, e.device_id, e.device_no, e.device_name,
+               e.event_type, e.alarm_level, e.content, e.alarm_value, e.event_time, e.create_time
+        from iot_alarm_event e
+        left join sys_dept d on e.dept_id = d.dept_id
+    </sql>
+
+    <insert id="insertAlarmEvent" parameterType="AlarmEvent">
+        insert into iot_alarm_event (
+            id, rule_id, rule_name, dept_id, device_id, device_no, device_name, event_type, alarm_level, content, alarm_value, event_time, create_time
+        ) values (
+            #{id}, #{ruleId}, #{ruleName}, #{deptId}, #{deviceId}, #{deviceNo}, #{deviceName},
+            #{eventType}, #{alarmLevel}, #{content}, #{alarmValue}, #{eventTime}, #{createTime}
+        )
+    </insert>
+
+    <select id="selectAlarmEventList" parameterType="AlarmEvent" resultMap="AlarmEventResult">
+        <include refid="selectAlarmEventVo"/>
+        <where>
+            <if test="ruleId != null"> and e.rule_id = #{ruleId}</if>
+            <if test="ruleName != null and ruleName != ''"> and e.rule_name like concat('%', #{ruleName}, '%')</if>
+            <if test="deviceNo != null and deviceNo != ''"> and e.device_no like concat('%', #{deviceNo}, '%')</if>
+            <if test="deviceName != null and deviceName != ''"> and e.device_name like concat('%', #{deviceName}, '%')</if>
+            <if test="eventType != null"> and e.event_type = #{eventType}</if>
+            <if test="alarmLevel != null"> and e.alarm_level = #{alarmLevel}</if>
+            <if test="params.beginTime != null and params.beginTime != ''">
+                and e.event_time &gt;= #{params.beginTime}
+            </if>
+            <if test="params.endTime != null and params.endTime != ''">
+                and e.event_time &lt;= #{params.endTime}
+            </if>
+            ${params.dataScope}
+        </where>
+        order by e.event_time desc, e.id desc
+    </select>
+
+    <select id="selectAlarmEventById" parameterType="Long" resultMap="AlarmEventResult">
+        <include refid="selectAlarmEventVo"/>
+        where e.id = #{id}
+    </select>
+
+</mapper>

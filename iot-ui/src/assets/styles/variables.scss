@@ -1,0 +1,371 @@
+// base color
+$blue:#324157;
+$light-blue:#3A71A8;
+$red:#C03639;
+$pink: #E65D6E;
+$green: #30B08F;
+$tiffany: #4AB7BD;
+$yellow:#FEC171;
+$panGreen: #30B08F;
+
+html,
+html[theme='light'] {
+  // 默认菜单主题风格
+  --color-primary: #0267d4;
+  --color-danger: #ff0080;
+  --color-primary-light-3: #53a8ff;
+  --color-primary-light-5: #85c2ff;
+  --color-primary-light-7: #b7d9ff;
+  --color-primary-light-8: #d2e7ff;
+  --color-primary-light-9: #ecf5ff;
+  --color-primary-dark-2: #014c9a;
+  --base-logo-title-color: #0158b4;
+  --base-menu-color: #303133;
+  --base-menu-color-active: #0267d4;
+  --base-menu-background: #ffffff;
+  --base-menu-light-color: rgba(0,0,0,.70);
+  --base-menu-light-background: #ffffff;
+  --base-sub-menu-background: #ffffff;
+  --base-sub-menu-hover: #ebedf0;
+  --base-sub-menu-active: #f5f7fa;
+  --base-menu-border-left: #0267d4;
+  --base-navbar-background: #ffffff;
+  --base-navbar-icon-color: #606266;
+  --base-navbar-text-color: #303133;
+  --base-logo-light-title-color: #001529;
+}
+
+html[theme='dark'] {
+  // 科技蓝菜单风格
+  --color-primary: #0267d4;
+  --color-danger: #ff0080;
+  --color-primary-light-3: #53a8ff;
+  --color-primary-light-5: #85c2ff;
+  --color-primary-light-7: #b7d9ff;
+  --color-primary-light-8: #d2e7ff;
+  --color-primary-light-9: #ecf5ff;
+  --color-primary-dark-2: #014c9a;
+  --base-logo-title-color: #CED1D9;
+  --base-menu-color: #d4d8e0;
+  --base-menu-color-active: #d4d8e0;
+  --base-menu-background: #202020;
+  --base-menu-light-color: rgba(0,0,0,.70);
+  --base-menu-light-background: #282b33;
+  --base-sub-menu-background: #202020;
+  --base-sub-menu-hover: #2a2c34;
+  --base-sub-menu-active: #003898;
+  --base-menu-border-left: #0064C8;
+  --base-navbar-background: #202020;
+  --base-navbar-icon-color: #CED1D9;
+  --base-navbar-text-color: #CED1D9;
+  --base-logo-light-title-color: #001529;
+}
+
+html[theme='blue-gradient'] {
+  --color-primary: #356bd8;
+  --color-danger: #ff0080;
+  --color-primary-light-3: #6f9bea;
+  --color-primary-light-5: #9bb8f1;
+  --color-primary-light-7: #c7d6f8;
+  --color-primary-light-8: #dce7fb;
+  --color-primary-light-9: #edf3fd;
+  --color-primary-dark-2: #2449a8;
+  --base-logo-title-color: #2f67c7;
+  --base-menu-color: rgba(255, 255, 255, 0.82);
+  --base-menu-color-active: #ffffff;
+  --base-menu-background: transparent;
+  --base-menu-light-color: rgba(255, 255, 255, 0.82);
+  --base-menu-light-background: transparent;
+  --base-sub-menu-background: transparent;
+  --base-sub-menu-hover: rgba(255, 255, 255, 0.12);
+  --base-sub-menu-active: rgba(255, 255, 255, 0.18);
+  --base-menu-border-left: #ffffff;
+  --base-navbar-background: #ffffff;
+  --base-navbar-icon-color: #606266;
+  --base-navbar-text-color: #303133;
+  --base-logo-light-title-color: #ffffff;
+}
+
+html[theme='green-gradient'], html[theme='purple-gradient'], html[theme='orange-gradient'] {
+  --base-menu-background: transparent;
+  --base-menu-light-background: transparent;
+  --base-menu-color: rgba(255, 255, 255, 0.88);
+  --base-menu-light-color: rgba(255, 255, 255, 0.88);
+  --base-menu-color-active: #ffffff;
+  --base-sub-menu-background: transparent;
+}
+html[theme='green-gradient'], html[theme='purple-gradient'], html[theme='orange-gradient'] {
+  --base-menu-border-left: #ffffff;
+  --base-sub-menu-hover: rgba(255, 255, 255, 0.12);
+  --base-sub-menu-active: rgba(255, 255, 255, 0.18);
+}
+html[theme='green-gradient'] {
+  --color-primary: #30a209; --color-primary-dark-2: #247907;
+  --color-primary-light-3: #78c85a; --color-primary-light-5: #a0d78c;
+  --color-primary-light-7: #c8e6be; --color-primary-light-8: #dcedd7; --color-primary-light-9: #f0f9eb;
+}
+html[theme='purple-gradient'] {
+  --color-primary: #722ed1; --color-primary-dark-2: #531eb3;
+  --color-primary-light-3: #a374e8; --color-primary-light-5: #c1a5f0;
+  --color-primary-light-7: #dfc7f7; --color-primary-light-8: #eddfff; --color-primary-light-9: #f7f0ff;
+}
+html[theme='orange-gradient'] {
+  --color-primary: #fa8c16; --color-primary-dark-2: #e8942c;
+  --color-primary-light-3: #ffb066; --color-primary-light-5: #ffc599;
+  --color-primary-light-7: #ffdab3; --color-primary-light-8: #ffe6cc; --color-primary-light-9: #fff2e6;
+}
+html[theme='green-gradient'] { --base-logo-title-color: #247907; }
+html[theme='green-gradient'] {
+  --base-logo-title-color: #247907;
+  --base-menu-color: #ffffff;
+  --base-menu-light-color: #ffffff;
+}
+html[theme='purple-gradient'] {
+  --base-logo-title-color: #531eb3;
+  --base-menu-color: #ffffff;
+  --base-menu-light-color: #ffffff;
+}
+html[theme='orange-gradient'] {
+  --base-logo-title-color: #e8942c;
+  --base-menu-color: #ffffff;
+  --base-menu-light-color: #ffffff;
+}
+
+html[theme='light-green'] {
+  // 浅绿色菜单风格
+  --color-primary: #30a209;
+  --color-danger: #ff0080;
+  --color-primary-light-3: #78c85a;
+  --color-primary-light-5: #a0d78c;
+  --color-primary-light-7: #c8e6be;
+  --color-primary-light-8: #dcedd7;
+  --color-primary-light-9: #f0f9eb;
+  --color-primary-dark-2: #247907;
+  --base-logo-title-color: #0f4609;
+  --base-menu-color: #303133;
+  --base-menu-color-active: #247907;
+  --base-menu-background: #ffffff;
+  --base-menu-light-color: rgba(0,0,0,.70);
+  --base-menu-light-background: #ffffff;
+  --base-sub-menu-background: #ffffff;
+  --base-sub-menu-hover: #ebedf0;
+  --base-sub-menu-active: #f5f6f8;
+  --base-menu-border-left: #31c300;
+  --base-navbar-background: #ffffff;
+  --base-navbar-icon-color: #606266;
+  --base-navbar-text-color: #303133;
+  --base-logo-light-title-color: #001529;
+}
+
+html[theme='dark-green'] {
+  // 深绿色菜单风格
+  --color-primary: #67C23A;
+  --color-danger: #ff4d9a;
+  --color-primary-light-3: #95d782;
+  --color-primary-light-5: #b2e3a6;
+  --color-primary-light-7: #d1efc9;
+  --color-primary-light-8: #e1f5dd;
+  --color-primary-light-9: #f0f9eb;
+  --color-primary-dark-2: #529b2e;
+  --base-logo-title-color: #CED1D9;
+  --base-menu-color: #d4d8e0;
+  --base-menu-color-active: #d4d8e0;
+  --base-menu-background: #202020;
+  --base-menu-light-color: rgba(0,0,0,.70);
+  --base-menu-light-background: #282b33;
+  --base-sub-menu-background: #202020;
+  --base-sub-menu-hover: #2a2c34;
+  --base-sub-menu-active: #31c300;
+  --base-menu-border-left: #31c300;
+  --base-navbar-background: #202020;
+  --base-navbar-icon-color: #CED1D9;
+  --base-navbar-text-color: #CED1D9;
+  --base-logo-light-title-color: #001529;
+}
+
+html[theme='light-purple'] {
+  // 浅紫色菜单风格
+  --color-primary: #722ed1;
+  --color-danger: #ff0080;
+  --color-primary-light-3: #a374e8;
+  --color-primary-light-5: #c1a5f0;
+  --color-primary-light-7: #dfc7f7;
+  --color-primary-light-8: #eddfff;
+  --color-primary-light-9: #f7f0ff;
+  --color-primary-dark-2: #531eb3;
+  --base-logo-title-color: #531eb3;
+  --base-menu-color: #303133;
+  --base-menu-color-active: #531eb3;
+  --base-menu-background: #ffffff;
+  --base-menu-light-color: rgba(0,0,0,.70);
+  --base-menu-light-background: #ffffff;
+  --base-sub-menu-background: #ffffff;
+  --base-sub-menu-hover: #ebedf0;
+  --base-sub-menu-active: #f5f6f8;
+  --base-menu-border-left: #722ed1;
+  --base-navbar-background: #ffffff;
+  --base-navbar-icon-color: #606266;
+  --base-navbar-text-color: #303133;
+  --base-logo-light-title-color: #001529;
+}
+
+html[theme='dark-purple'] {
+  // 深紫色菜单风格
+  --color-primary: #320078;
+  --color-danger: #ff4d9a;
+  --color-primary-light-3: #a374e8;
+  --color-primary-light-5: #c1a5f0;
+  --color-primary-light-7: #dfc7f7;
+  --color-primary-light-8: #eddfff;
+  --color-primary-light-9: #f7f0ff;
+  --color-primary-dark-2: #531eb3;
+  --base-logo-title-color: #CED1D9;
+  --base-menu-color: #d4d8e0;
+  --base-menu-color-active: #d4d8e0;
+  --base-menu-background: #12012b;
+  --base-menu-light-color: rgba(0,0,0,.70);
+  --base-menu-light-background: #282b33;
+  --base-sub-menu-background: #12012b;
+  --base-sub-menu-hover: #24164e;
+  --base-sub-menu-active: #2b0274;
+  --base-menu-border-left: #722ed1;
+  --base-navbar-background: #12012b;
+  --base-navbar-icon-color: #CED1D9;
+  --base-navbar-text-color: #CED1D9;
+  --base-logo-light-title-color: #001529;
+}
+
+html[theme='light-orange'] {
+  // 浅橙色菜单风格
+  --color-primary: #fa8c16;
+  --color-danger: #ff0080;
+  --color-primary-light-3: #ffb066;
+  --color-primary-light-5: #ffc599;
+  --color-primary-light-7: #ffdab3;
+  --color-primary-light-8: #ffe6cc;
+  --color-primary-light-9: #fff2e6;
+  --color-primary-dark-2: #e8942c;
+  --base-logo-title-color: #e8942c;
+  --base-menu-color: #303133;
+  --base-menu-color-active: #f59e0b;
+  --base-menu-background: #ffffff;
+  --base-menu-light-color: rgba(0,0,0,.70);
+  --base-menu-light-background: #ffffff;
+  --base-sub-menu-background: #ffffff;
+  --base-sub-menu-hover: #ebedf0;
+  --base-sub-menu-active: #f5f6f8;
+  --base-menu-border-left: #fa8c16;
+  --base-navbar-background: #ffffff;
+  --base-navbar-icon-color: #606266;
+  --base-navbar-text-color: #303133;
+  --base-logo-light-title-color: #001529;
+}
+
+html[theme='dark-orange'] {
+  // 深橙色菜单风格
+  --color-primary: #fa8c16;
+  --color-danger: #ff4d9a;
+  --color-primary-light-3: #ffb066;
+  --color-primary-light-5: #ffc599;
+  --color-primary-light-7: #ffdab3;
+  --color-primary-light-8: #ffe6cc;
+  --color-primary-light-9: #fff2e6;
+  --color-primary-dark-2: #e8942c;
+  --base-logo-title-color: #CED1D9;
+  --base-menu-color: #d4d8e0;
+  --base-menu-color-active: #d4d8e0;
+  --base-menu-background: #202020;
+  --base-menu-light-color: rgba(0,0,0,.70);
+  --base-menu-light-background: #282b33;
+  --base-sub-menu-background: #202020;
+  --base-sub-menu-hover: #2a2c34;
+  --base-sub-menu-active: #fa8c16;
+  --base-menu-border-left: #fa8c16;
+  --base-navbar-background: #202020;
+  --base-navbar-icon-color: #CED1D9;
+  --base-navbar-text-color: #CED1D9;
+  --base-logo-light-title-color: #001529;
+}
+
+html[theme='light-red'] {
+  // 浅红色菜单风格
+  --color-primary: #f5222d;
+  --color-danger: #f5222d;
+  --color-primary-light-3: #f76569;
+  --color-primary-light-5: #f9a8a8;
+  --color-primary-light-7: #fcc7cb;
+  --color-primary-light-8: #fde1e3;
+  --color-primary-light-9: #fef0f1;
+  --color-primary-dark-2: #c41821;
+  --base-logo-title-color: #c41821;
+  --base-menu-color: #303133;
+  --base-menu-color-active: #d4d8e0;
+  --base-menu-background: #ffffff;
+  --base-menu-light-color: rgba(0,0,0,.70);
+  --base-menu-light-background: #ffffff;
+  --base-sub-menu-background: #ffffff;
+  --base-sub-menu-hover: #ebedf0;
+  --base-sub-menu-active: #f5222d;
+  --base-menu-border-left: #f5222d;
+  --base-navbar-background: #ffffff;
+  --base-navbar-icon-color: #606266;
+  --base-navbar-text-color: #303133;
+  --base-logo-light-title-color: #001529;
+}
+
+html[theme='dark-red'] {
+  // 深红色菜单风格
+  --color-primary: #dc202a;
+  --color-danger: #ff4d9a;
+  --color-primary-light-3: #f76569;
+  --color-primary-light-5: #f9a8a8;
+  --color-primary-light-7: #fcc7cb;
+  --color-primary-light-8: #fde1e3;
+  --color-primary-light-9: #fef0f1;
+  --color-primary-dark-2: #c41821;
+  --base-logo-title-color: #CED1D9;
+  --base-menu-color: #d4d8e0;
+  --base-menu-color-active: #d4d8e0;
+  --base-menu-background: #202020;
+  --base-menu-light-color: rgba(0,0,0,.70);
+  --base-menu-light-background: #282b33;
+  --base-sub-menu-background: #202020;
+  --base-sub-menu-hover: #2a2c34;
+  --base-sub-menu-active: #f5222d;
+  --base-menu-border-left: #d4383f;
+  --base-navbar-background: #202020;
+  --base-navbar-icon-color: #CED1D9;
+  --base-navbar-text-color: #CED1D9;
+  --base-logo-light-title-color: #001529;
+}
+
+// SCSS 变量现在引用 CSS 变量
+$base-logo-title-color: var(--base-logo-title-color);
+$base-menu-color: var(--base-menu-color);
+$base-menu-color-active: var(--base-menu-color-active);
+$base-menu-background: var(--base-menu-background);
+$base-menu-light-color: var(--base-menu-light-color);
+$base-menu-light-background: var(--base-menu-light-background);
+$base-sub-menu-background: var(--base-sub-menu-background);
+$base-sub-menu-hover: var(--base-sub-menu-hover);
+$base-sub-menu-active: var(--base-sub-menu-active);
+$base-menu-border-left: var(--base-menu-border-left);
+$base-navbar-background: var(--base-navbar-background);
+$base-logo-light-title-color: var(--base-logo-light-title-color);
+
+$base-sidebar-width: 200px;
+
+// the :export directive is the magic sauce for webpack
+// https://www.bluematador.com/blog/how-to-share-variables-between-js-and-sass
+:export {
+  menuColor: $base-menu-color;
+  menuLightColor: $base-menu-light-color;
+  menuColorActive: $base-menu-color-active;
+  menuBackground: $base-menu-background;
+  menuLightBackground: $base-menu-light-background;
+  subMenuBackground: $base-sub-menu-background;
+  subMenuHover: $base-sub-menu-hover;
+  sideBarWidth: $base-sidebar-width;
+  logoTitleColor: $base-logo-title-color;
+  logoLightTitleColor: $base-logo-light-title-color
+}

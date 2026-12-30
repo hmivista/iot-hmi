@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.iot.alarm.mapper.AlarmRuleMapper">
+
+    <resultMap type="AlarmRule" id="AlarmRuleResult">
+        <id property="id" column="id" />
+        <result property="name" column="name" />
+        <result property="deptId" column="dept_id" />
+        <result property="deptName" column="dept_name" />
+        <result property="type" column="type" />
+        <result property="deviceNo" column="device_no" />
+        <result property="combinationType" column="combination_type" />
+        <result property="alarmRuleConditions" column="alarm_rule_conditions" />
+        <result property="alarmStatus" column="alarm_status" />
+        <result property="alarmLevel" column="alarm_level" />
+        <result property="triggerActionStatus" column="trigger_action_status" />
+        <result property="triggerActions" column="trigger_actions" />
+        <result property="recoveryActionStatus" column="recovery_action_status" />
+        <result property="recoveryActions" column="recovery_actions" />
+        <result property="ruleStatus" column="rule_status" />
+        <result property="alarmPushContent" column="alarm_push_content" />
+        <result property="recoveryPushContent" column="recovery_push_content" />
+        <result property="effectiveWeekdays" column="effective_weekdays" />
+        <result property="timeMode" column="time_mode" />
+        <result property="timeRanges" column="time_ranges" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectAlarmRuleVo">
+        select r.id, r.name, r.dept_id, IFNULL(r.dept_name, d.dept_name) as dept_name, r.type, r.device_no, r.combination_type,
+               r.alarm_rule_conditions, r.alarm_status, r.alarm_level, r.trigger_action_status,
+               r.trigger_actions, r.recovery_action_status, r.recovery_actions, r.rule_status,
+               r.alarm_push_content, r.recovery_push_content, r.effective_weekdays, r.time_mode, r.time_ranges,
+               r.create_by, r.create_time, r.update_by, r.update_time
+        from iot_alarm_rule r
+        left join sys_dept d on r.dept_id = d.dept_id
+    </sql>
+
+    <select id="selectAlarmRuleList" parameterType="AlarmRule" resultMap="AlarmRuleResult">
+        <include refid="selectAlarmRuleVo"/>
+        <where>
+            <if test="name != null and name != ''"> and r.name like concat('%', #{name}, '%')</if>
+            <if test="ruleStatus != null"> and r.rule_status = #{ruleStatus}</if>
+            <if test="deptId != null"> and r.dept_id = #{deptId}</if>
+            <if test="deviceNo != null and deviceNo != ''"> and r.device_no = #{deviceNo}</if>
+            ${params.dataScope}
+        </where>
+        order by r.create_time desc
+    </select>
+
+    <select id="selectAlarmRuleById" parameterType="Long" resultMap="AlarmRuleResult">
+        <include refid="selectAlarmRuleVo"/>
+        where r.id = #{id}
+    </select>
+
+    <insert id="insertAlarmRule" parameterType="AlarmRule" useGeneratedKeys="true" keyProperty="id">
+        insert into iot_alarm_rule
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">name,</if>
+            <if test="deptId != null">dept_id,</if>
+            <if test="deptName != null">dept_name,</if>
+            <if test="type != null">type,</if>
+            <if test="deviceNo != null and deviceNo != ''">device_no,</if>
+            <if test="combinationType != null">combination_type,</if>
+            <if test="alarmRuleConditions != null">alarm_rule_conditions,</if>
+            <if test="alarmStatus != null">alarm_status,</if>
+            <if test="alarmLevel != null">alarm_level,</if>
+            <if test="triggerActionStatus != null">trigger_action_status,</if>
+            <if test="triggerActions != null">trigger_actions,</if>
+            <if test="recoveryActionStatus != null">recovery_action_status,</if>
+            <if test="recoveryActions != null">recovery_actions,</if>
+            <if test="ruleStatus != null">rule_status,</if>
+            <if test="alarmPushContent != null">alarm_push_content,</if>
+            <if test="recoveryPushContent != null">recovery_push_content,</if>
+            <if test="effectiveWeekdays != null">effective_weekdays,</if>
+            <if test="timeMode != null">time_mode,</if>
+            <if test="timeRanges != null">time_ranges,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="deptId != null">#{deptId},</if>
+            <if test="deptName != null">#{deptName},</if>
+            <if test="type != null">#{type},</if>
+            <if test="deviceNo != null and deviceNo != ''">#{deviceNo},</if>
+            <if test="combinationType != null">#{combinationType},</if>
+            <if test="alarmRuleConditions != null">#{alarmRuleConditions},</if>
+            <if test="alarmStatus != null">#{alarmStatus},</if>
+            <if test="alarmLevel != null">#{alarmLevel},</if>
+            <if test="triggerActionStatus != null">#{triggerActionStatus},</if>
+            <if test="triggerActions != null">#{triggerActions},</if>
+            <if test="recoveryActionStatus != null">#{recoveryActionStatus},</if>
+            <if test="recoveryActions != null">#{recoveryActions},</if>
+            <if test="ruleStatus != null">#{ruleStatus},</if>
+            <if test="alarmPushContent != null">#{alarmPushContent},</if>
+            <if test="recoveryPushContent != null">#{recoveryPushContent},</if>
+            <if test="effectiveWeekdays != null">#{effectiveWeekdays},</if>
+            <if test="timeMode != null">#{timeMode},</if>
+            <if test="timeRanges != null">#{timeRanges},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateAlarmRule" parameterType="AlarmRule">
+        update iot_alarm_rule
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="deptName != null">dept_name = #{deptName},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="deviceNo != null and deviceNo != ''">device_no = #{deviceNo},</if>
+            <if test="combinationType != null">combination_type = #{combinationType},</if>
+            <if test="alarmRuleConditions != null">alarm_rule_conditions = #{alarmRuleConditions},</if>
+            <if test="alarmStatus != null">alarm_status = #{alarmStatus},</if>
+            <if test="alarmLevel != null">alarm_level = #{alarmLevel},</if>
+            <if test="triggerActionStatus != null">trigger_action_status = #{triggerActionStatus},</if>
+            <if test="triggerActions != null">trigger_actions = #{triggerActions},</if>
+            <if test="recoveryActionStatus != null">recovery_action_status = #{recoveryActionStatus},</if>
+            <if test="recoveryActions != null">recovery_actions = #{recoveryActions},</if>
+            <if test="ruleStatus != null">rule_status = #{ruleStatus},</if>
+            <if test="alarmPushContent != null">alarm_push_content = #{alarmPushContent},</if>
+            <if test="recoveryPushContent != null">recovery_push_content = #{recoveryPushContent},</if>
+            <if test="effectiveWeekdays != null">effective_weekdays = #{effectiveWeekdays},</if>
+            <if test="timeMode != null">time_mode = #{timeMode},</if>
+            <if test="timeRanges != null">time_ranges = #{timeRanges},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteAlarmRuleById" parameterType="Long">
+        delete from iot_alarm_rule where id = #{id}
+    </delete>
+
+    <delete id="deleteAlarmRuleByIds" parameterType="String">
+        delete from iot_alarm_rule where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="selectEnabledRulesByDeviceNo" parameterType="String" resultMap="AlarmRuleResult">
+        <include refid="selectAlarmRuleVo"/>
+        where r.device_no = #{deviceNo}
+          and r.rule_status = 1
+        order by r.id asc
+    </select>
+
+</mapper>

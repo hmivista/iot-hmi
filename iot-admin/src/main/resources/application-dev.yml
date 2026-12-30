@@ -1,0 +1,288 @@
+# 项目相关配置
+project:
+  # 文件路径 示例（ Windows配置D:/iot-files/uploadPath，Linux配置 /home/iot-files/uploadPath）
+  profile: ./iot-files/uploadPath
+  xnljmap:
+    #本地文件地址 注意！！ 记住这个结尾有一个/
+    oss: file:/Users/lilekang/Documents/Code/Backend/iot-zt/iot-service/iot-files/uploadPath/screen/
+  # 大屏文件虚拟路径映射路径
+  httpurl: http://127.0.0.1:6868/profile/screen/
+
+# 数据源配置
+spring:
+    datasource:
+        type: com.alibaba.druid.pool.DruidDataSource
+        driverClassName: com.mysql.cj.jdbc.Driver
+        druid:
+            # 主库数据源
+            master:
+                url: jdbc:mysql://127.0.0.1:3306/iot_system_db?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+                username: root
+                password: 123456
+            # 从库数据源
+            slave:
+                # 从数据源开关/默认关闭
+                enabled: false
+                url:
+                username:
+                password:
+            # 初始连接数
+            initialSize: 5
+            # 最小连接池数量
+            minIdle: 10
+            # 最大连接池数量
+            maxActive: 20
+            # 配置获取连接等待超时的时间
+            maxWait: 60000
+            # 配置连接超时时间
+            connectTimeout: 30000
+            # 配置网络超时时间
+            socketTimeout: 60000
+            # 配置间隔多久才进行一次检测，检测需要关闭的空闲连接，单位是毫秒
+            timeBetweenEvictionRunsMillis: 60000
+            # 配置一个连接在池中最小生存的时间，单位是毫秒
+            minEvictableIdleTimeMillis: 300000
+            # 配置一个连接在池中最大生存的时间，单位是毫秒
+            maxEvictableIdleTimeMillis: 900000
+            # 配置检测连接是否有效
+            validationQuery: SELECT 1 FROM DUAL
+            testWhileIdle: true
+            testOnBorrow: false
+            testOnReturn: false
+            webStatFilter:
+                enabled: true
+            statViewServlet:
+                enabled: true
+                # 设置白名单，不填则允许所有访问
+                allow:
+                url-pattern: /druid/*
+                # 控制台管理用户名和密码
+                login-username: admin
+                login-password: change-me
+            filter:
+                stat:
+                    enabled: true
+                    # 慢SQL记录
+                    log-slow-sql: true
+                    slow-sql-millis: 1000
+                    merge-sql: true
+                wall:
+                    config:
+                        multi-statement-allow: true
+    # redis 配置
+    redis:
+        # 地址
+        host: 127.0.0.1
+        # 端口，默认为6379
+        port: 6379
+        # 数据库索引
+        database: 0
+        # 密码
+        password:
+        # 连接超时时间
+        timeout: 10s
+        lettuce:
+            pool:
+                # 连接池中的最小空闲连接
+                min-idle: 0
+                # 连接池中的最大空闲连接
+                max-idle: 8
+                # 连接池的最大数据库连接数
+                max-active: 8
+                # #连接池最大阻塞等待时间（使用负值表示没有限制）
+                max-wait: -1ms
+
+# MQTT 配置
+mqtt:
+    # 全局开关
+    enabled: true
+
+    # 连接模式：internal(内置Netty Broker) | emqx(外部EMQX服务器)
+    # 【已从 emqx 切到 internal】
+    # 原来连的是外网公共 broker（wss://broker.emqx.io:8084/mqtt），
+    # 它的默认账号 admin/public 在公共服上被滥用得很厉害、经常被禁用，
+    # 表现为启动时首次连接就失败，之后按 1s→2s→4s→…→30s 一直补偿重连，
+    # 日志被刷屏；而且 connect() 是同步阻塞的，还会拖慢甚至卡住应用启动。
+    #
+    # internal = 用本进程内置的 Netty Broker，完全不依赖外网，稳定且启动快。
+    # 如果以后要换回外部 EMQX，把这里改回 emqx 即可（emqx 那段配置仍然保留着）。
+    connection-mode: internal  # internal 或 emqx
+    # 配置页：独立端口托管，浏览器直接打开 http://平台IP:端口/ （不走平台端口、不需要登录）
+    config-page:
+        enabled: true
+        port: 9201
+
+
+    # ==================== 内置Broker配置 ====================
+    # 仅当 connection-mode=internal 时生效
+    broker:
+        # MQTT服务器端口
+        port: 18883
+        # WebSocket端口
+        web-socket-port: 8083
+        # 是否启用WebSocket
+        web-socket-enabled: true
+        # 最大消息大小（字节）8MB
+        max-message-size: 8388608
+        # 默认心跳间隔（秒）
+        keep-alive: 60
+        # 会话过期时间（秒）
+        session-expiry: 3600
+        # 是否启用认证
+        auth-enabled: true
+        # 是否启用消息持久化
+        persistence-enabled: true
+        # 是否定时打印监控指标日志
+        metrics-log-enabled: true
+        # 监控指标日志打印间隔（秒）
+        metrics-log-interval-seconds: 300
+        # MQTT用户列表（用于账号密码认证和主题权限控制）
+        users:
+            # 页面只读账号：前端订阅上行数据专用，不要用管理员账号连浏览器
+            - username: web
+              password: ${MQTT_WEB_PASSWORD:change-me}
+              topics:
+                - "+/+/up/#"
+                - "+/+/status/#"
+            # 管理员账号
+            - username: admin
+              password: ${MQTT_ADMIN_PASSWORD:change-me}
+              # 允许的主题前缀（可选，为空表示不限制）
+              # 注意：# 在YAML中有特殊含义，不配置topics即表示不限制主题权限
+            # 设备账号1
+            - username: device1
+              password: ${MQTT_DEVICE_PASSWORD:change-me}
+              topics:
+                - "+/+/up/#"
+                - "+/+/sys/#"
+
+    # ==================== EMQX服务器配置 ====================
+    # 仅当 connection-mode=emqx 时生效
+    emqx:
+        # EMQX服务器地址
+        broker-url: wss://broker.emqx.io:8084/mqtt
+        # 客户端ID（作为前缀；程序启动时会自动追加随机后缀，避免公共broker上clientId顶号）
+        client-id: iot-system-client
+        # 认证信息
+        username: admin
+        password: public
+        # 连接参数
+        keep-alive-interval: 60
+        connection-timeout: 30
+        automatic-reconnect: true
+        # 公共broker/每次启动重新订阅：使用干净会话，避免会话残留导致重启后收不到数据
+        clean-session: true
+        max-inflight: 10000
+        reconnect-initial-delay-seconds: 1
+        reconnect-max-delay-seconds: 30
+        subscribe-retry-count: 5
+        subscribe-retry-initial-delay-ms: 1000
+        # 需要订阅的主题列表（仅EMQX模式）
+        subscribe-topics:
+            # 仅上行数据：产品编号/设备编号/up/数据类型（正好四层，不含更深层级）
+            - topic: "nexushub/+/+/up/#"
+              qos: 1
+    # ==================== MQTT消息处理配置 ====================
+    # 不使用外部队列时，用专用线程池承接回调处理，队列满时反压调用线程，不静默丢任务
+    processing:
+        async: true
+        core-pool-size: 16
+        max-pool-size: 64
+        queue-capacity: 10000
+        keep-alive-seconds: 60
+        # summary 保留一条轻量 INFO；payload 仅排查报文问题时临时打开
+        log-message-summary: true
+        log-payload: false
+
+# 消息队列配置
+# 当前仅预留统一接口，默认关闭；后续可切换为 rabbitmq、kafka、rocketmq
+message-queue:
+    enabled: false
+    type: none
+    mqtt-uplink-destination: iot.mqtt.up
+
+# 数据存储配置
+# realtime：实时最新值（MySQL iot_device_realtime + Redis 热缓存）
+# history：历史时序（一设备一表 iot_device_history_{设备编号} + 表内按月分区）
+#          type 预留 mysql/tsdb 切换；retention-months 超期分区自动清理
+iot:
+    storage:
+        realtime:
+            redis-enabled: true
+        history:
+            type: mysql
+            retention-months: 12
+            default-store-all: true
+    # 实时数据推送：写完实时表后，发布到 MQTT 主题，前端通过 MQTT over WebSocket 订阅刷新
+    # 报警事件推送：边沿事件不保留，避免浏览器重连后重复弹窗
+    alarm-notification:
+        enabled: true
+        namespace: nexushub
+        topic-pattern: "{ns}/{deptNo}/{deviceNo}/push/alarm"
+        qos: 1
+        retained: false
+    realtime-push:
+        enabled: true
+        namespace: nexushub
+        topic-pattern: "{ns}/{deptNo}/{deviceNo}/push/realtime"
+        status-topic-pattern: "{ns}/{deptNo}/{deviceNo}/push/status"
+        qos: 0
+        # 实时流不保留：进页用 HTTP 拉最新值，避免重连突发大包触发整表重渲染
+        retained: false
+        status-qos: 1
+        status-retained: true
+
+# 多租户：主库保存组织，业务请求按 deptNo 路由到独立数据库
+tenant:
+    datasource:
+        # 容器内用 compose 服务名，宿主机直连时优先读环境变量，避免写死后无法启动
+        host: ${TENANT_DB_HOST:127.0.0.1}
+        port: ${TENANT_DB_PORT:3306}
+        # 建连超时：组织库与主库同宿主/同机房，2 秒足够；跨公网部署可单独调大
+        connect-timeout: 2000
+        socket-timeout: 30000
+        username: ${spring.datasource.druid.master.username}
+        password: ${spring.datasource.druid.master.password}
+        max-active: 10
+        max-wait: 3000
+        driver-class-name: com.mysql.cj.jdbc.Driver
+        params: useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
+    redis:
+        enabled: true
+    init:
+        # master：按主库结构克隆（默认，改表不用再改 SQL 脚本）；script：执行 classpath 下的脚本
+        mode: master
+        schema: sql/tenant/tenant-schema.sql
+        data: sql/tenant/tenant-data.sql
+
+
+# 数据库结构与数据自动升级
+# 发版只需在 resources/db/migration/{master,tenant} 下新增 VyyyyMMdd_NN__描述.sql，重启 jar 自动执行
+migration:
+    enabled: true
+    # 试运行：只打印将执行的语句，不执行、不写版本记录。首次上线核对结构变更时临时打开
+    dry-run: false
+    # 主库脚本失败即中止启动，避免带半套结构对外服务
+    fail-fast: true
+    # 已执行脚本被改动视为错误，必须新增版本号而不是改旧脚本
+    strict: true
+    # 已执行脚本内容与版本表记录不一致时的处理：repair 自动对齐校验值、只告警不中止（默认，无需人工执行 SQL）；fail 中止启动；ignore 仅告警
+    checksum-mismatch-policy: repair
+    # 版本表为空时写入的基线版本，表示该版本之前的结构由部署 SQL 负责
+    baseline-version: 20261230_00
+    # 多实例同时启动时的等锁秒数
+    lock-timeout-seconds: 60
+    # 整表归档的行数上限，超过则要求人工执行，避免启动期拷贝大表
+    archive-max-rows: 200000
+    # 清空数据类语句（truncate / 无 where 的 delete、update）永不自动执行，生产不要开启
+    allow-data-wipe: false
+    master:
+        location: classpath:db/migration/master
+    tenant:
+        # 启动后异步把所有组织库补齐到主库结构，并下发组织库脚本
+        enabled: true
+        location: classpath:db/migration/tenant
+        # 并发度：1=串行（默认，最稳）；组织库较多时调到 2~4 可缩短耗时，上限 8
+        concurrency: 1
+        # 允许失败的组织库数量，超过后不记录结构指纹，下次启动重试
+        max-failures: 0

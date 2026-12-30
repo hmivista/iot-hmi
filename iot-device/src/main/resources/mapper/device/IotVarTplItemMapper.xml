@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.iot.device.mapper.IotVarTplItemMapper">
+
+    <resultMap type="IotVarTplItem" id="IotVarTplItemResult">
+        <id property="varItemId" column="var_item_id" />
+        <result property="varTplId" column="var_tpl_id" />
+        <result property="varGroupId" column="var_group_id" />
+        <result property="varTplName" column="var_tpl_name" />
+        <result property="varName" column="var_name" />
+        <result property="dataIdentifier" column="data_identifier" />
+        <result property="varUnit" column="var_unit" />
+        <result property="varType" column="var_type" />
+        <result property="dataFormat" column="data_format" />
+        <result property="dataType" column="data_type" />
+        <result property="numberFormat" column="number_format" />
+        <result property="thousandsSep" column="thousands_sep" />
+        <result property="switchValueMode" column="switch_value_mode" />
+        <result property="switchOnLabel" column="switch_on_label" />
+        <result property="switchOffLabel" column="switch_off_label" />
+        <result property="enumOptions" column="enum_options" />
+        <result property="storageMode" column="storage_mode" />
+        <result property="storageChange" column="storage_change" />
+        <result property="storageTimed" column="storage_timed" />
+        <result property="storageInterval" column="storage_interval" />
+        <result property="storageIntervalSeconds" column="storage_interval_seconds" />
+        <result property="storageAll" column="storage_all" />
+        <result property="rwMode" column="rw_mode" />
+        <result property="pointAddress" column="point_address" />
+        <result property="byteOrder" column="byte_order" />
+        <result property="bitIndex" column="bit_index" />
+        <result property="slaveId" column="slave_id" />
+        <result property="functionCode" column="function_code" />
+        <result property="registerCount" column="register_count" />
+        <result property="scale" column="scale" />
+        <result property="offset" column="offset" />
+        <result property="calcExpression" column="calc_expression" />
+        <result property="calcStorageMode" column="calc_storage_mode" />
+        <result property="inputDataType" column="input_data_type" />
+        <result property="defaultValue" column="default_value" />
+        <result property="sort" column="sort" />
+        <result property="disable" column="disable" />
+        <result property="delFlag" column="del_flag" />
+        <result property="createBy" column="create_by" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <sql id="selectIotVarTplItemVo">
+        select i.var_item_id, i.var_tpl_id, i.var_group_id, t.var_tpl_name, i.var_name, i.data_identifier,
+               i.var_unit, i.var_type, i.data_format, i.data_type, i.number_format, i.thousands_sep,
+               i.switch_value_mode, i.switch_on_label, i.switch_off_label, i.enum_options,
+               i.storage_mode, i.storage_change, i.storage_timed, i.storage_interval,
+               i.storage_interval_seconds, i.storage_all, i.rw_mode,
+               i.point_address, i.byte_order, i.bit_index, i.slave_id, i.function_code,
+               i.register_count, i.scale, i.offset, i.calc_expression, i.calc_storage_mode,
+               i.input_data_type, i.default_value, i.sort, i.disable, i.del_flag,
+               i.create_by, i.create_time, i.update_by, i.update_time, i.remark
+        from iot_var_tpl_item i
+        left join iot_var_template t on i.var_tpl_id = t.var_tpl_id and t.del_flag = '0'
+    </sql>
+
+    <select id="selectIotVarTplItemList" parameterType="IotVarTplItem" resultMap="IotVarTplItemResult">
+        <include refid="selectIotVarTplItemVo"/>
+        <where>
+            i.del_flag = '0'
+            <if test="varTplId != null"> and i.var_tpl_id = #{varTplId}</if>
+            <if test="varGroupId != null"> and i.var_group_id = #{varGroupId}</if>
+            <if test="varName != null and varName != ''"> and i.var_name like concat('%', #{varName}, '%')</if>
+            <if test="dataIdentifier != null and dataIdentifier != ''"> and i.data_identifier like concat('%', #{dataIdentifier}, '%')</if>
+            <if test="varType != null and varType != ''"> and i.var_type = #{varType}</if>
+        </where>
+        order by i.sort asc, i.create_time desc
+    </select>
+
+    <select id="selectIotVarTplItemByVarItemId" parameterType="Long" resultMap="IotVarTplItemResult">
+        <include refid="selectIotVarTplItemVo"/>
+        where i.var_item_id = #{varItemId} and i.del_flag = '0'
+    </select>
+
+    <select id="checkDataIdentifierUnique" parameterType="IotVarTplItem" resultMap="IotVarTplItemResult">
+        <include refid="selectIotVarTplItemVo"/>
+        where i.var_tpl_id = #{varTplId} and i.data_identifier = #{dataIdentifier} and i.del_flag = '0'
+        <if test="varItemId != null"> and i.var_item_id != #{varItemId}</if>
+        limit 1
+    </select>
+
+    <insert id="insertIotVarTplItem" parameterType="IotVarTplItem" useGeneratedKeys="true" keyProperty="varItemId">
+        insert into iot_var_tpl_item (var_tpl_id, var_group_id, var_name, data_identifier, var_unit, var_type, data_format, data_type,
+            number_format, thousands_sep, switch_value_mode, switch_on_label, switch_off_label, enum_options,
+            storage_mode, storage_change, storage_timed, storage_interval, storage_interval_seconds, storage_all,
+            rw_mode, point_address, byte_order, bit_index, slave_id, function_code, register_count, scale, offset,
+            calc_expression, calc_storage_mode, input_data_type, default_value, sort, disable, del_flag,
+            create_by, create_time, remark)
+        values (#{varTplId}, #{varGroupId}, #{varName}, #{dataIdentifier}, #{varUnit}, #{varType}, #{dataFormat}, #{dataType},
+            #{numberFormat}, #{thousandsSep}, #{switchValueMode}, #{switchOnLabel}, #{switchOffLabel}, #{enumOptions},
+            #{storageMode}, #{storageChange}, #{storageTimed}, #{storageInterval}, #{storageIntervalSeconds}, #{storageAll},
+            #{rwMode}, #{pointAddress}, #{byteOrder}, #{bitIndex}, #{slaveId}, #{functionCode}, #{registerCount}, #{scale},
+            #{offset}, #{calcExpression}, #{calcStorageMode}, #{inputDataType}, #{defaultValue}, #{sort}, #{disable},
+            #{delFlag}, #{createBy}, #{createTime}, #{remark})
+    </insert>
+
+    <update id="updateIotVarTplItem" parameterType="IotVarTplItem">
+        update iot_var_tpl_item
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="varTplId != null">var_tpl_id = #{varTplId},</if>
+            var_group_id = #{varGroupId},
+            <if test="varName != null">var_name = #{varName},</if>
+            <if test="dataIdentifier != null">data_identifier = #{dataIdentifier},</if>
+            <if test="varUnit != null">var_unit = #{varUnit},</if>
+            <if test="varType != null">var_type = #{varType},</if>
+            <if test="dataFormat != null">data_format = #{dataFormat},</if>
+            data_type = #{dataType},
+            <if test="numberFormat != null">number_format = #{numberFormat},</if>
+            <if test="thousandsSep != null">thousands_sep = #{thousandsSep},</if>
+            switch_value_mode = #{switchValueMode},
+            switch_on_label = #{switchOnLabel},
+            switch_off_label = #{switchOffLabel},
+            enum_options = #{enumOptions},
+            storage_mode = #{storageMode},
+            <if test="storageChange != null">storage_change = #{storageChange},</if>
+            <if test="storageTimed != null">storage_timed = #{storageTimed},</if>
+            <if test="storageInterval != null">storage_interval = #{storageInterval},</if>
+            storage_interval_seconds = #{storageIntervalSeconds},
+            <if test="storageAll != null">storage_all = #{storageAll},</if>
+            <if test="rwMode != null">rw_mode = #{rwMode},</if>
+            <if test="pointAddress != null">point_address = #{pointAddress},</if>
+            <if test="byteOrder != null">byte_order = #{byteOrder},</if>
+            <if test="bitIndex != null">bit_index = #{bitIndex},</if>
+            <if test="slaveId != null">slave_id = #{slaveId},</if>
+            <if test="functionCode != null">function_code = #{functionCode},</if>
+            <if test="registerCount != null">register_count = #{registerCount},</if>
+            <if test="scale != null">scale = #{scale},</if>
+            <if test="offset != null">offset = #{offset},</if>
+            calc_expression = #{calcExpression},
+            calc_storage_mode = #{calcStorageMode},
+            input_data_type = #{inputDataType},
+            default_value = #{defaultValue},
+            <if test="sort != null">sort = #{sort},</if>
+            <if test="disable != null">disable = #{disable},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where var_item_id = #{varItemId}
+    </update>
+
+    <update id="deleteIotVarTplItemByVarItemId" parameterType="Long">
+        update iot_var_tpl_item set del_flag = '2' where var_item_id = #{varItemId}
+    </update>
+
+    <update id="deleteIotVarTplItemByVarItemIds" parameterType="String">
+        update iot_var_tpl_item set del_flag = '2' where var_item_id in
+        <foreach item="varItemId" collection="array" open="(" separator="," close=")">
+            #{varItemId}
+        </foreach>
+    </update>
+
+    <update id="updateIotVarTplItemSort" parameterType="IotVarTplItem">
+        update iot_var_tpl_item set sort = #{sort} where var_item_id = #{varItemId}
+    </update>
+
+    <update id="updateVarGroupByItemIds">
+        update iot_var_tpl_item
+        set var_group_id = #{varGroupId}
+        where del_flag = '0'
+          and var_item_id in
+        <foreach item="varItemId" collection="varItemIds" open="(" separator="," close=")">
+            #{varItemId}
+        </foreach>
+    </update>
+</mapper>

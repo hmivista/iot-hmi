@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MQTT 配置</title>
+<style>
+  :root {
+    --primary: #409eff;
+    --primary-dark: #337ecc;
+    --success: #67c23a;
+    --danger: #f56c6c;
+    --text: #303133;
+    --text-2: #606266;
+    --text-3: #909399;
+    --line: #dcdfe6;
+    --line-light: #ebeef5;
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --radius: 8px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    padding-bottom: 84px;
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px;
+    padding: 14px 24px;
+    background: rgba(255, 255, 255, .94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line-light);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo {
+    width: 38px; height: 38px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #409eff, #337ecc);
+    color: #fff; font-size: 14px; font-weight: 700; letter-spacing: .5px;
+  }
+  .brand-text h1 { margin: 0; font-size: 16px; font-weight: 600; }
+  .brand-text p { margin: 2px 0 0; font-size: 12px; color: var(--text-3); }
+
+  .statusbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    color: var(--text-2);
+    background: #f2f3f5;
+    white-space: nowrap;
+  }
+  .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); }
+  .pill.ok { background: #f0f9eb; color: #529b2e; }
+  .pill.ok .dot { background: var(--success); }
+  .pill.off { background: #fef0f0; color: #c45656; }
+  .pill.off .dot { background: var(--danger); }
+  .pill.info { background: #ecf5ff; color: #337ecc; }
+
+  .container { max-width: 1080px; margin: 20px auto 0; padding: 0 24px; }
+
+  .notice {
+    display: flex; gap: 10px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    border-radius: var(--radius);
+    background: #ecf5ff;
+    border: 1px solid #d9ecff;
+    color: #337ecc;
+    font-size: 13px; line-height: 1.6;
+  }
+  .notice .icon { flex: 0 0 auto; font-weight: 700; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line-light);
+    border-radius: var(--radius);
+    padding: 20px 22px 8px;
+    margin-bottom: 16px;
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: -4px 0 18px;
+  }
+  .card-title { font-size: 15px; font-weight: 600; }
+  .card-title span { color: var(--text-3); font-weight: 400; font-size: 12px; margin-left: 8px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+  @media (max-width: 760px) { .form-grid { grid-template-columns: 1fr; } }
+  .field { margin-bottom: 18px; }
+  .field label { display: block; margin-bottom: 6px; font-size: 13px; color: var(--text-2); }
+  .field .hint { margin-top: 4px; font-size: 12px; color: var(--text-3); line-height: 1.5; }
+  .inline { display: flex; align-items: center; gap: 10px; }
+
+  input[type="text"], input[type="number"], input[type="password"], select {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: #fff;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(64, 158, 255, .12); }
+  input:disabled { background: #f5f7fa; color: var(--text-3); cursor: not-allowed; }
+  input.unit, select.unit { max-width: 180px; }
+
+  .switch { position: relative; display: inline-block; width: 42px; height: 22px; flex: 0 0 auto; }
+  .switch input { display: none; }
+  .switch .slider {
+    position: absolute; inset: 0;
+    background: #c0c4cc;
+    border-radius: 999px;
+    transition: background .2s;
+    cursor: pointer;
+  }
+  .switch .slider::before {
+    content: "";
+    position: absolute;
+    width: 18px; height: 18px; left: 2px; top: 2px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform .2s;
+    box-shadow: 0 1px 2px rgba(0,0,0,.15);
+  }
+  .switch input:checked + .slider { background: var(--primary); }
+  .switch input:checked + .slider::before { transform: translateX(20px); }
+
+  .btn {
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--text-2);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .btn:hover { color: var(--primary); border-color: #c6e2ff; background: #ecf5ff; }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn.primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); color: #fff; }
+  .btn.success { background: var(--success); border-color: var(--success); color: #fff; }
+  .btn.success:hover { background: #529b2e; border-color: #529b2e; color: #fff; }
+  .btn.sm { height: 28px; padding: 0 12px; font-size: 13px; }
+  .btn:disabled { opacity: .6; cursor: not-allowed; }
+
+  table.users { width: 100%; border-collapse: collapse; }
+  table.users thead th {
+    padding: 9px 10px;
+    text-align: left;
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--text-3);
+    background: #fafafa;
+    border-bottom: 1px solid var(--line-light);
+  }
+  table.users tbody td { padding: 8px 6px; border-bottom: 1px solid var(--line-light); }
+  table.users tbody tr:last-child td { border-bottom: none; }
+  .user-empty { padding: 22px 0; text-align: center; color: var(--text-3); font-size: 13px; }
+  .icon-btn {
+    width: 28px; height: 28px;
+    border: none; background: transparent;
+    color: var(--text-3);
+    cursor: pointer; border-radius: 4px; font-size: 13px;
+  }
+  .icon-btn:hover { color: var(--danger); background: #fef0f0; }
+  .icon-btn.eye:hover { color: var(--primary); background: #ecf5ff; }
+
+  .footer {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px;
+    padding: 14px 32px;
+    background: rgba(255, 255, 255, .96);
+    border-top: 1px solid var(--line-light);
+    backdrop-filter: blur(10px);
+  }
+  .footer-tip { font-size: 12px; color: var(--text-3); }
+  .footer-actions { display: flex; gap: 10px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 96px;
+    transform: translateX(-50%) translateY(8px);
+    z-index: 20;
+    padding: 10px 18px;
+    border-radius: 6px;
+    background: rgba(48, 49, 51, .9);
+    color: #fff; font-size: 13px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s, transform .2s;
+    box-shadow: 0 6px 18px rgba(0,0,0,.18);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.ok { background: rgba(103, 194, 58, .95); }
+  .toast.err { background: rgba(245, 108, 108, .95); }
+
+  .loading-mask {
+    position: fixed; inset: 0; z-index: 30;
+    display: none; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, .6);
+    color: var(--text-2); font-size: 14px;
+  }
+  .loading-mask.show { display: flex; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">MQ</div>
+    <div class="brand-text">
+      <h1>MQTT 配置</h1>
+      <p>独立页面 · 无需登录平台</p>
+    </div>
+  </div>
+  <div class="statusbar">
+    <span class="pill" id="pill-mode"><span class="dot"></span>内置 Broker</span>
+    <span class="pill" id="pill-tcp"><span class="dot"></span>TCP --</span>
+    <span class="pill" id="pill-ws"><span class="dot"></span>WebSocket --</span>
+    <span class="pill" id="pill-clients"><span class="dot"></span>在线 0</span>
+    <button class="btn sm" id="btn-refresh">刷新</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="notice">
+    <span class="icon">i</span>
+    <span>配置保存到平台目录下的 <b>config/application-[环境].yml</b>（页面底部显示完整路径），Spring 启动时会自动加载，优先级高于 jar 内的同名配置，其余配置项不受影响。<b>全局开关与连接模式</b>改完需要重启平台；端口、WebSocket、账号改完点“保存并应用”即可当场生效（已连接设备会短暂断开并自动重连）。</span>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <div class="card-title">MQTT 总开关<span>对应 mqtt.enabled 与 mqtt.connection-mode</span></div>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>启用 MQTT</label>
+        <div class="inline">
+          <label class="switch">
+            <input type="checkbox" id="enabled">
+            <span class="slider"></span>
+          </label>
+          <span style="font-size:13px;color:var(--text-2)" id="enabledText">启用</span>
+        </div>
+        <div class="hint">关闭后平台不再启动 MQTT 连接（采集与实时刷新都会停）。</div>
+      </div>
+      <div class="field">
+        <label>连接模式</label>
+        <select id="connectionMode" class="unit">
+          <option value="internal">internal · 内置 Netty Broker</option>
+          <option value="emqx">emqx · 外部 EMQX 服务器</option>
+        </select>
+        <div class="hint">这两种模式的 Bean 在启动时决定，切换后需要重启平台。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="emqxCard" style="display:none">
+    <div class="card-head">
+      <div class="card-title">EMQX 连接<span>仅 emqx 模式使用</span></div>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>服务器地址</label>
+        <input type="text" id="emqxUrl" placeholder="tcp://127.0.0.1:1883">
+        <div class="hint">对应 mqtt.emqx.broker-url，重启平台后生效。</div>
+      </div>
+      <div class="field">
+        <label>客户端 ID</label>
+        <input type="text" id="emqxClientId" placeholder="iot-system-client">
+      </div>
+      <div class="field">
+        <label>账号</label>
+        <input type="text" id="emqxUsername" placeholder="admin">
+      </div>
+      <div class="field">
+        <label>密码</label>
+        <input type="password" id="emqxPassword" placeholder="public">
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="brokerCard">
+    <div class="card-head">
+      <div class="card-title">内置 Broker<span>端口、WebSocket、认证与心跳</span></div>
+    </div>
+    <div class="form-grid">
+      <div class="field">
+        <label>MQTT 端口（TCP）</label>
+        <input type="number" id="brokerPort" class="unit" min="1" max="65535">
+        <div class="hint">S7 采集器、设备端通过该端口上报数据。</div>
+      </div>
+      <div class="field">
+        <label>WebSocket</label>
+        <div class="inline">
+          <label class="switch">
+            <input type="checkbox" id="webSocketEnabled">
+            <span class="slider"></span>
+          </label>
+          <span style="font-size:13px;color:var(--text-2)" id="wsText">启用</span>
+        </div>
+        <div class="hint">设备详情与组态预览通过 WebSocket 订阅实时点位数据。</div>
+      </div>
+      <div class="field">
+        <label>WebSocket 端口</label>
+        <input type="number" id="webSocketPort" class="unit" min="1" max="65535">
+        <div class="hint">浏览器连接地址：ws://平台地址:该端口/mqtt</div>
+      </div>
+      <div class="field">
+        <label>认证</label>
+        <div class="inline">
+          <label class="switch">
+            <input type="checkbox" id="authEnabled">
+            <span class="slider"></span>
+          </label>
+          <span style="font-size:13px;color:var(--text-2)" id="authText">启用</span>
+        </div>
+        <div class="hint">关闭后任何客户端都能匿名连接，仅建议内网调试时使用。</div>
+      </div>
+      <div class="field">
+        <label>心跳间隔（秒）</label>
+        <input type="number" id="keepAlive" class="unit" min="5" max="3600">
+      </div>
+      <div class="field">
+        <label>会话过期（秒）</label>
+        <input type="number" id="sessionExpiry" class="unit" min="0" max="86400">
+      </div>
+      <div class="field">
+        <label>最大报文（MB）</label>
+        <input type="number" id="maxMessageSizeMb" class="unit" min="1" step="1">
+        <div class="hint">默认 8 MB，组态一次推多点位时不要调太小。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div class="card-title">客户端账号<span>账号密码与主题权限</span></div>
+      <button class="btn sm" id="btn-add-user">+ 新增账号</button>
+    </div>
+    <table class="users">
+      <thead>
+        <tr>
+          <th style="width:170px">账号</th>
+          <th style="width:190px">密码</th>
+          <th>主题权限（逗号分隔）</th>
+          <th style="width:52px"></th>
+        </tr>
+      </thead>
+      <tbody id="userRows"></tbody>
+    </table>
+  </section>
+</div>
+
+<footer class="footer">
+  <div class="footer-tip" id="footerTip">页面直接访问，不需要登录平台</div>
+  <div class="footer-actions">
+    <button class="btn" id="btn-save">仅保存</button>
+    <button class="btn success" id="btn-apply">保存并应用</button>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+<div class="loading-mask" id="loadingMask">加载中…</div>
+
+<script>
+  var API = 'api/config';
+  var toastTimer = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function toast(message, type) {
+    var el = $('toast');
+    el.textContent = message;
+    el.className = 'toast show ' + (type || '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.className = 'toast ' + (type || ''); }, 2800);
+  }
+
+  function request(method, url, body) {
+    var options = { method: method, headers: { 'Content-Type': 'application/json' } };
+    if (body !== undefined) {
+      options.body = JSON.stringify(body);
+    }
+    return fetch(url, options)
+      .then(function(res) { return res.json(); })
+      .then(function(json) {
+        if (json.code !== 200) { throw new Error(json.msg || '请求失败'); }
+        return json;
+      });
+  }
+
+  function setPill(id, cls, text) {
+    var el = $(id);
+    el.className = 'pill ' + cls;
+    el.innerHTML = '<span class="dot"></span>' + text;
+  }
+
+  function applyRuntime(runtime) {
+    if (!runtime) { return; }
+    var mode = runtime.connectionMode === 'emqx' ? '外部 EMQX' : '内置 Broker';
+    setPill('pill-mode', runtime.connectionMode === 'emqx' ? '' : 'info', mode);
+    if (!$('enabled').checked) {
+      setPill('pill-tcp', 'off', 'MQTT 已关闭');
+      setPill('pill-ws', 'off', 'MQTT 已关闭');
+      setPill('pill-clients', '', '在线 0');
+      return;
+    }
+    setPill('pill-tcp', runtime.tcpRunning ? 'ok' : 'off',
+      runtime.tcpRunning ? 'TCP ' + runtime.tcpPort : 'TCP 未启动');
+    setPill('pill-ws', runtime.webSocketRunning ? 'ok' : 'off',
+      runtime.webSocketRunning ? 'WebSocket ' + runtime.webSocketPort : 'WebSocket 未启动');
+    setPill('pill-clients', runtime.onlineClients > 0 ? 'info' : '', '在线 ' + (runtime.onlineClients || 0));
+  }
+
+  function topicText(raw) {
+    if (!raw) { return ''; }
+    if (Array.isArray(raw)) { return raw.join(', '); }
+    if (typeof raw === 'object') {
+      return Object.keys(raw).map(function(k) { return raw[k]; }).join(', ');
+    }
+    return String(raw);
+  }
+
+  function renderUsers(users) {
+    var tbody = $('userRows');
+    tbody.innerHTML = '';
+    var list = users || [];
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="4" class="user-empty">还没有账号，点右上角“新增账号”添加</td></tr>';
+      return;
+    }
+    list.forEach(function(user) {
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><input type="text" class="u-name" placeholder="账号"></td>' +
+        '<td><div class="inline">' +
+          '<input type="password" class="u-pass" placeholder="密码" style="flex:1">' +
+          '<button type="button" class="icon-btn eye" title="显示/隐藏密码">👁</button>' +
+        '</div></td>' +
+        '<td><input type="text" class="u-topics" placeholder="例如 +/+/up/#"></td>' +
+        '<td style="text-align:center"><button type="button" class="icon-btn del" title="删除">✕</button></td>';
+      tr.querySelector('.u-name').value = user.username || '';
+      tr.querySelector('.u-pass').value = user.password || '';
+      tr.querySelector('.u-topics').value = topicText(user.topics);
+      var passInput = tr.querySelector('.u-pass');
+      tr.querySelector('.eye').addEventListener('click', function() {
+        passInput.type = passInput.type === 'password' ? 'text' : 'password';
+      });
+      tr.querySelector('.del').addEventListener('click', function() {
+        tr.remove();
+        if (!$('userRows').querySelector('tr')) { renderUsers([]); }
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function collectUsers() {
+    var rows = $('userRows').querySelectorAll('tr');
+    var users = [];
+    Array.prototype.forEach.call(rows, function(tr) {
+      var nameInput = tr.querySelector('.u-name');
+      if (!nameInput) { return; }
+      var topics = tr.querySelector('.u-topics').value
+        .split(',').map(function(t) { return t.trim(); })
+        .filter(function(t) { return t.length > 0; });
+      users.push({
+        username: nameInput.value.trim(),
+        password: tr.querySelector('.u-pass').value,
+        topics: topics
+      });
+    });
+    return users;
+  }
+
+  function syncSwitches() {
+    $('wsText').textContent = $('webSocketEnabled').checked ? '启用' : '关闭';
+    $('webSocketPort').disabled = !$('webSocketEnabled').checked;
+    $('authText').textContent = $('authEnabled').checked ? '启用' : '关闭';
+    $('enabledText').textContent = $('enabled').checked ? '启用' : '关闭';
+  }
+
+  function syncMode() {
+    var emqx = $('connectionMode').value === 'emqx';
+    $('emqxCard').style.display = emqx ? '' : 'none';
+  }
+
+  function fillForm(config) {
+    $('enabled').checked = config.enabled !== false;
+    $('connectionMode').value = config.connectionMode || 'internal';
+    $('brokerPort').value = config.brokerPort || 18883;
+    $('webSocketPort').value = config.webSocketPort || 8083;
+    $('webSocketEnabled').checked = config.webSocketEnabled !== false;
+    $('authEnabled').checked = config.authEnabled !== false;
+    $('keepAlive').value = config.keepAlive || 60;
+    $('sessionExpiry').value = config.sessionExpiry || 3600;
+    $('maxMessageSizeMb').value = Math.round((config.maxMessageSize || 8388608) / 1048576);
+    $('emqxUrl').value = config.emqxUrl || '';
+    $('emqxClientId').value = config.emqxClientId || '';
+    $('emqxUsername').value = config.emqxUsername || '';
+    $('emqxPassword').value = config.emqxPassword || '';
+    renderUsers(config.users || []);
+    syncSwitches();
+    syncMode();
+  }
+
+  function buildPayload() {
+    var users = collectUsers();
+    var emptyUser = users.filter(function(u) { return !u.username || !u.password; });
+    if (emptyUser.length) { throw new Error('账号和密码都不能为空，请检查客户端账号'); }
+    if ($('webSocketEnabled').checked &&
+        Number($('webSocketPort').value) === Number($('brokerPort').value)) {
+      throw new Error('WebSocket 端口不能与 MQTT 端口相同');
+    }
+    return {
+      enabled: $('enabled').checked,
+      connectionMode: $('connectionMode').value,
+      brokerPort: Number($('brokerPort').value),
+      webSocketPort: Number($('webSocketPort').value),
+      webSocketEnabled: $('webSocketEnabled').checked,
+      authEnabled: $('authEnabled').checked,
+      keepAlive: Number($('keepAlive').value),
+      sessionExpiry: Number($('sessionExpiry').value),
+      maxMessageSize: Number($('maxMessageSizeMb').value) * 1048576,
+      users: users,
+      emqxUrl: $('emqxUrl').value.trim(),
+      emqxClientId: $('emqxClientId').value.trim(),
+      emqxUsername: $('emqxUsername').value.trim(),
+      emqxPassword: $('emqxPassword').value
+    };
+  }
+
+  function setLoading(loading) {
+    $('loadingMask').className = 'loading-mask' + (loading ? ' show' : '');
+    $('btn-save').disabled = loading;
+    $('btn-apply').disabled = loading;
+  }
+
+  function load() {
+    setLoading(true);
+    request('GET', API)
+      .then(function(json) {
+        fillForm(json.data.config || {});
+        applyRuntime(json.data.runtime);
+        if (json.data.configFilePath) {
+          $('footerTip').textContent = '配置文件：' + json.data.configFilePath;
+        }
+      })
+      .catch(function(err) { toast(err.message, 'err'); })
+      .then(function() { setLoading(false); });
+  }
+
+  function refreshStatus() {
+    request('GET', API + '/status')
+      .then(function(json) { applyRuntime(json.data); })
+      .catch(function() {});
+  }
+
+  function save(apply) {
+    var payload;
+    try { payload = buildPayload(); }
+    catch (err) { toast(err.message, 'err'); return; }
+
+    if (apply) {
+      var ok = confirm('应用配置会重启对应的 MQTT 连接（端口、账号改动即刻生效，开关与连接模式需重启平台），确认继续吗？');
+      if (!ok) { return; }
+    }
+
+    setLoading(true);
+    var url = apply ? API + '/apply' : API;
+    var method = apply ? 'POST' : 'PUT';
+    request(method, url, payload)
+      .then(function(json) {
+        toast(json.msg || '操作成功', 'ok');
+        return load();
+      })
+      .catch(function(err) { toast(err.message, 'err'); })
+      .then(function() { setLoading(false); });
+  }
+
+  $('btn-refresh').addEventListener('click', load);
+  $('btn-save').addEventListener('click', function() { save(false); });
+  $('btn-apply').addEventListener('click', function() { save(true); });
+  $('btn-add-user').addEventListener('click', function() {
+    var tbody = $('userRows');
+    if (tbody.querySelector('.user-empty')) { tbody.innerHTML = ''; }
+    renderUsers(collectUsers().concat([{ username: '', password: '', topics: [] }]));
+  });
+  $('webSocketEnabled').addEventListener('change', syncSwitches);
+  $('authEnabled').addEventListener('change', syncSwitches);
+  $('enabled').addEventListener('change', syncSwitches);
+  $('connectionMode').addEventListener('change', function() { syncMode(); });
+
+  load();
+  setInterval(refreshStatus, 15000);
+</script>
+</body>
+</html>

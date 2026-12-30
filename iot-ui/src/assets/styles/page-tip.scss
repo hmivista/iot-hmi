@@ -1,0 +1,102 @@
+// 通用页头提示条样式
+// 用于各列表页顶部的「快速上手 / 说明」提示，统一外观与间距。
+// 结构：
+//   .page-tip
+//     .page-tip__icon
+//     .page-tip__main
+//       .page-tip__item
+//         .page-tip__tag
+//         .page-tip__text  或  .page-tip__content > .page-tip__text (+ .page-tip__link)
+//     .page-tip__close
+
+.page-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 8px 12px;
+  background: #fafcff;
+  border: 1px solid #e8eef5;
+  border-radius: 6px;
+}
+
+.page-tip__icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 15px;
+  color: var(--color-primary);
+}
+
+.page-tip__main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.page-tip__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.page-tip__content {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: #606266;
+}
+
+.page-tip__tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 3px;
+  border: 1px solid var(--color-primary-light-7);
+  background: var(--color-primary-light-9);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.page-tip__text {
+  color: #606266;
+  font-size: 13px;
+  line-height: 20px;
+  word-break: break-word;
+}
+
+.page-tip__link {
+  display: inline;
+  padding: 0;
+  margin: 0 0 0 4px;
+  font-size: 13px;
+  line-height: 20px;
+  vertical-align: baseline;
+}
+
+.page-tip__link span {
+  display: inline;
+}
+
+.page-tip__close {
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 2px;
+  font-size: 14px;
+  color: #c0c4cc;
+  cursor: pointer;
+}
+
+.page-tip__close:hover {
+  color: #909399;
+}

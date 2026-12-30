@@ -31,7 +31,7 @@ A general-purpose IoT platform core: unified device access and data governance, 
 
 **Engineering shape**: the server is a self-contained program with an embedded MQTT broker and automatic database migration — one process serves the API. The bundled web console covers devices, variables, alarms, reports, system management and tenant permissions, so you do not have to build UI from scratch.
 
-<img src="docs/screenshots/platform-home.png" alt="Console home" width="900">
+<img src="docs/screenshots/console-home.png" alt="Console home" width="900">
 
 ## Architecture
 

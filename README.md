@@ -35,7 +35,7 @@
 > Web SCADA 组态设计器与可视化大屏是本项目的**商业模块**，不在本仓库中；线上演示里可以直接查看两者的实际效果。
 > 本仓库包含的是可直接上生产的平台本体，可以独立部署、独立使用。
 
-<img src="docs/screenshots/platform-home.png" alt="管理台首页" width="900">
+<img src="docs/screenshots/console-home.png" alt="管理台首页" width="900">
 
 <sub>管理台首页：平台业务全景与数据接入流程，设备、变量、数据、告警、可视化各环节一屏可见</sub>
 
@@ -346,11 +346,11 @@ iot-hmi/
 
 **Web SCADA 组态设计器**：浏览器内完成拖拽绘制，元件库与图库、变量绑定与动画配置、鹰眼导航、多页面管理，PC 与移动端页面同源（示例画面为演示项目「BKH 生产系统」的原料罐区）
 
-![组态设计器](docs/screenshots/scada-editor.png)
+![组态设计器](docs/screenshots/web-scada-editor.png)
 
 **组态运行画面**：设计成果发布后即为独立运行页，可按分享码对外访问，现场大屏、电脑、移动端均可打开（同一画面的运行态，8 个页面对应罐区、研磨、搅拌、灌装、参数、报表、日志、报警）
 
-![组态运行画面](docs/screenshots/scada-runtime.png)
+![组态运行画面](docs/screenshots/web-scada-runtime.png)
 
 ### 商业合作与咨询
 

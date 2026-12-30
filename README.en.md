@@ -58,7 +58,7 @@ flowchart LR
 | Alarm rules, records, recovery notification | ✅ | ✅ |
 | Reports, scheduled jobs, system monitoring | ✅ | ✅ |
 | Multi-tenancy, organization and menu/button-level permissions | ✅ | ✅ |
-| **Web SCADA editor** (browser-based, multi-device) | 🔒 | ✅ |
+| **Web SCADA editor** (browser-based, multi-device, embeddable in any frontend) | 🔒 | ✅ |
 | **Visual dashboards** | 🔒 | ✅ |
 
 ## Tech stack
@@ -118,7 +118,9 @@ Default namespace is `nexushub`; the device detail page in the console generates
 
 Not included in this repository, available under commercial license:
 
-- **Web SCADA editor** — browser-based, no client installation; drag-and-drop canvas, component and image libraries, variable binding and animation, PC and mobile pages from a single source, exportable runtime pages and share links
+- **Web SCADA editor** — browser-based, no client installation; drag-and-drop canvas, component and image libraries, variable binding and animation, PC and mobile pages from a single source
+  - Output is a standard HTML / JavaScript runtime page, framework-agnostic: embed it in Vue, React, Angular or any plain JavaScript project
+  - Integration is an iframe reference or a share link, so it does not touch your existing build, routing or state management
 - **Visual dashboards** — dashboard design, data source orchestration, publishing and sharing
 
 Contact: **2955730886@qq.com** (WeChat QR code in the Chinese README).

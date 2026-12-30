@@ -1,13 +1,12 @@
-<div align="center">
+**English** | [简体中文](README.md)
 
-<h1>iot-hmi</h1>
+# iot-hmi
 
-<p><b>IoT Platform Foundation</b><br>
-An out-of-the-box IoT platform core · single-process server deployment with a complete web console</p>
+**IoT Platform Foundation**　An out-of-the-box IoT platform core
 
-<p>Unified device access and data governance · real-time monitoring · alarm automation · history tracing · reporting · multi-tenancy</p>
+Device access · real-time monitoring · alarm automation · history · reporting · multi-tenancy
 
-<p><a href="http://117.72.207.113:1228/"><b>▶ Live Demo</b></a>　·　<a href="#features">Features</a>　·　<a href="#quick-start">Quick Start</a>　·　<a href="#commercial-modules">Commercial</a></p>
+[▶ Live Demo](http://117.72.207.113:1228/)　·　[Features](#features)　·　[Quick Start](#quick-start)　·　[Commercial](#commercial-modules)
 
 <p>
 <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-blue"></a>
@@ -18,11 +17,8 @@ An out-of-the-box IoT platform core · single-process server deployment with a c
 <img alt="MQTT" src="https://img.shields.io/badge/MQTT-Netty%20Broker-purple">
 </p>
 
-<p>If this project helps you, a <b>Star</b> is appreciated. For Web SCADA editor, dashboards or private deployment, see <a href="#commercial-modules">Commercial</a>.</p>
+If this project helps you, a Star is appreciated. For the SCADA editor, dashboards or private deployment, see [Commercial](#commercial-modules).
 
-<p><a href="README.md">简体中文</a> | <b>English</b></p>
-
-</div>
 
 > **Live demo**: <http://117.72.207.113:1228/>　user `demo`　password `demo123456`
 > The demo instance is for quick browsing; data is reset periodically, do not store real business data.

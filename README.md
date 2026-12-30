@@ -1,15 +1,12 @@
-<div align="center">
+**简体中文** | [English](README.en.md)
 
-<p><b>简体中文</b> | <a href="README.en.md">English</a></p>
+# iot-hmi
 
-<h1>iot-hmi</h1>
+**IoT Platform Foundation**　开箱即用的物联网平台底座
 
-<p><b>IoT Platform Foundation</b><br>
-开箱即用的物联网平台底座</p>
+设备接入 · 实时监控 · 告警联动 · 历史追溯 · 报表 · 多租户
 
-<p>设备接入 · 实时监控 · 告警联动 · 历史追溯 · 报表 · 多租户</p>
-
-<p><a href="http://117.72.207.113:1228/"><b>▶ 在线体验</b></a>　·　<a href="#功能一览">功能一览</a>　·　<a href="#快速开始">快速开始</a>　·　<a href="#常见问题">常见问题</a>　·　<a href="#商业模块">商业合作</a></p>
+[▶ 在线体验](http://117.72.207.113:1228/)　·　[功能一览](#功能一览)　·　[快速开始](#快速开始)　·　[常见问题](#常见问题)　·　[商业合作](#商业模块)
 
 <p>
 <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-AGPL--3.0-blue"></a>
@@ -20,9 +17,8 @@
 <img alt="MQTT" src="https://img.shields.io/badge/MQTT-Netty%20Broker-purple">
 </p>
 
-<p>如果对你有用，欢迎 Star；需要组态、大屏或私有化交付，见 <a href="#商业模块">商业合作</a>。</p>
+如果对你有用，欢迎 Star；需要组态、大屏或私有化交付，见 [商业合作](#商业模块)。
 
-</div>
 
 > **在线体验**：<http://117.72.207.113:1228/>　账号 `demo`　密码 `demo123456`
 > 数据定期重置，请勿存放真实业务数据。

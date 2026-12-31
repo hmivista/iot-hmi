@@ -23,7 +23,7 @@ If this project helps you, a Star is appreciated. For the SCADA editor, dashboar
 > **Live demo**: <http://117.72.207.113:1228/>　user `demo`　password `demo123456`
 > The demo instance is for quick browsing; data is reset periodically, do not store real business data.
 
-A general-purpose IoT platform core: device access, real-time monitoring, alarm automation, history tracing and reporting, with multi-tenant isolation capability; the Web SCADA editor and visual dashboards are multi-device by design and support private deployment.
+A general-purpose IoT platform core built primarily on MQTT: device access, real-time monitoring, alarm automation, history tracing and reporting, with multi-tenant isolation capability; the Web SCADA editor and visual dashboards are multi-device by design and support private deployment.
 
 One process serves everything, with a complete web console out of the box.
 

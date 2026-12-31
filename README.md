@@ -27,7 +27,7 @@
 
 服务端单进程部署，自带完整 Web 管理台，开箱即用。
 
-<img src="docs/screenshots/console-home.png" alt="管理台首页" width="900">
+<img src="https://cdn.jsdelivr.net/gh/hmivista/iot-hmi@main/docs/screenshots/console-home.png" alt="管理台首页" width="900">
 
 <sub>管理台首页：业务全景与数据接入流程</sub>
 
@@ -296,11 +296,11 @@ iot-hmi/
 
 **设计态**：演示项目「BKH 生产系统」原料罐区
 
-![组态设计器](docs/screenshots/web-scada-editor.png)
+![组态设计器](https://cdn.jsdelivr.net/gh/hmivista/iot-hmi@main/docs/screenshots/web-scada-editor.png)
 
 **运行态**：同一画面发布后的独立运行页，可按分享码访问
 
-![组态运行画面](docs/screenshots/web-scada-runtime.png)
+![组态运行画面](https://cdn.jsdelivr.net/gh/hmivista/iot-hmi@main/docs/screenshots/web-scada-runtime.png)
 
 ### 商业合作与咨询
 
@@ -309,7 +309,7 @@ iot-hmi/
 - 邮箱：**2955730886@qq.com**
 - 微信：扫码添加，备注「iot-hmi」
 
-<img src="docs/contact-wechat.jpg" alt="微信联系" width="220">
+<img src="https://cdn.jsdelivr.net/gh/hmivista/iot-hmi@main/docs/contact-wechat.jpg" alt="微信联系" width="220">
 
 > 商业模块源码不在本仓库，请勿通过 Issue 索取。
 

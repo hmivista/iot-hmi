@@ -29,7 +29,7 @@ One process serves everything, with a complete web console out of the box.
 
 One self-contained process serves the API: embedded MQTT broker plus automatic database migration. The bundled web console already covers devices, variables, alarms, reports and tenant permissions.
 
-<img src="docs/screenshots/console-home.png" alt="Console home" width="900">
+<img src="https://cdn.jsdelivr.net/gh/hmivista/iot-hmi@main/docs/screenshots/console-home.png" alt="Console home" width="900">
 
 ## Architecture
 
